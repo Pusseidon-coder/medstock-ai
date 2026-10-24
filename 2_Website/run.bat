@@ -14,7 +14,6 @@ set /p MYSQL_PASSWORD=Type your MySQL root password and press Enter:
 cls
 echo.
 echo   MedStock AI is running:  http://localhost:5000
-echo   Logins (password 1234): pharmacist / warehouse / manager
 echo   Keep this window open. Close it to stop the site.
 echo.
 start "" http://localhost:5000

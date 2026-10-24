@@ -18,5 +18,6 @@ cls
 echo.
 python reset_db.py
 echo.
-echo   Now start the site again with run.bat
+echo   Now start the site with run.bat, then run set_passwords.bat again
+echo   (after a reset all users go back to the default password).
 pause
