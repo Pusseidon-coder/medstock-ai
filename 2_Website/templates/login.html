@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedStock AI · Sign in</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-side">
+    <h1>MedStock <span>AI</span></h1>
+    <p>AI-powered medical supply monitoring — track stock, forecast demand, and prevent shortages before they happen.</p>
+  </div>
+  <div class="login-form">
+    <form class="card" method="post">
+      <h2>Sign in</h2>
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+      {% endwith %}
+      <label for="u">Username</label>
+      <input id="u" name="username" required autofocus>
+      <label for="p">Password</label>
+      <input id="p" name="password" type="password" required>
+      <p style="margin-top:20px"><button class="btn dark" style="width:100%">Sign in</button></p>
+      <div class="demo">Demo accounts (password <code>1234</code>):<br>
+        <code>pharmacist</code> · <code>warehouse</code> · <code>manager</code></div>
+    </form>
+  </div>
+</div>
+</body>
+</html>

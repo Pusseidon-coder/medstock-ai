@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Requests · MedStock AI{% endblock %}
+{% block content %}
+<h1>Restock requests</h1>
+<p class="sub">Review requests from the Warehouse Officer, with current stock and the AI forecast for context.</p>
+
+<div class="card" style="margin-bottom:20px">
+  <h2>Pending ({{ pending|length }})</h2>
+  <table>
+    <tr><th>#</th><th>Medicine</th><th class="num">Qty</th><th class="num">Stock / min</th><th class="num">Forecast</th><th>Requested by</th><th>Reason</th><th>Decision</th></tr>
+    {% for r in pending %}
+    <tr>
+      <td>{{ r.Request_ID }}</td>
+      <td><b>{{ r.Medicine_Name }}</b><div class="muted">{{ r.Supplier_Name or 'Any supplier' }}</div></td>
+      <td class="num"><b>{{ r.Quantity }}</b></td>
+      <td class="num">{{ r.Current_Stock }} / {{ r.Minimum_Stock }}</td>
+      <td class="num">{{ r.Predicted_Demand or '—' }}</td>
+      <td>{{ r.Requester }}<div class="muted">{{ r.Requested_At.strftime('%d %b %H:%M') }}</div></td>
+      <td>{{ r.Reason or '—' }}</td>
+      <td>
+        <form class="inline" method="post">
+          <input type="hidden" name="request_id" value="{{ r.Request_ID }}">
+          <input name="note" placeholder="Note" style="width:120px">
+          <button class="btn sm" name="decision" value="Approved">Approve</button>
+          <button class="btn sm red" name="decision" value="Rejected">Reject</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="muted">No pending requests.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>Recent decisions</h2>
+  <table>
+    <tr><th>#</th><th>Medicine</th><th class="num">Qty</th><th>Status</th><th>Decided</th><th>Note</th></tr>
+    {% for r in history %}
+    <tr>
+      <td>{{ r.Request_ID }}</td><td>{{ r.Medicine_Name }}</td><td class="num">{{ r.Quantity }}</td>
+      <td><span class="pill s-{{ r.Status }}">{{ r.Status }}</span></td>
+      <td>{{ r.Decided_At.strftime('%d %b %H:%M') if r.Decided_At }}</td><td>{{ r.Manager_Note or '—' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">No decisions yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

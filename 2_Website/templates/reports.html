@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Reports · MedStock AI{% endblock %}
+{% block content %}
+<h1>Consumption reports</h1>
+<p class="sub">Monthly demand history (2025) and the AI forecast.</p>
+
+<div class="card" style="margin-bottom:20px">
+  <form class="search" method="get">
+    <select name="medicine_id" onchange="this.form.submit()">
+      {% for m in meds %}<option value="{{ m.Medicine_ID }}" {{ 'selected' if m.Medicine_ID==mid }}>{{ m.Medicine_Name }}</option>{% endfor %}
+    </select>
+  </form>
+  <canvas id="trend" height="110"></canvas>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Total dispensed by category (2025)</h2>
+    <canvas id="cats" height="150"></canvas>
+  </div>
+  <div class="card">
+    <h2>Unmet demand (shortages)</h2>
+    <table>
+      <tr><th>Medicine</th><th class="num">Units not dispensed</th></tr>
+      {% for s in shortages %}<tr><td>{{ s.Medicine_Name }}</td><td class="num">{{ s.Unmet }}</td></tr>
+      {% else %}<tr><td colspan="2" class="muted">No shortages recorded.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='chart.umd.js') }}"></script>
+<script>
+const hist = {{ history|tojson }}, fc = {{ forecast|tojson }}, cats = {{ by_cat|tojson }};
+const labels = hist.map(r => r.Month).concat(fc.map(r => r.Forecast_Date));
+const pad = n => Array(n).fill(null);
+const lastActual = hist.length ? hist[hist.length-1].Quantity_Requested : null;
+Chart.defaults.font.family = '"DM Sans", system-ui, sans-serif';
+Chart.defaults.color = '#6b6a63';
+new Chart(document.getElementById('trend'), {
+  type: 'line',
+  data: { labels, datasets: [
+    { label: 'Requested', data: hist.map(r => r.Quantity_Requested).concat(pad(fc.length)), borderColor: '#161613', backgroundColor: '#161613', tension: .25 },
+    { label: 'Dispensed', data: hist.map(r => r.Quantity_Dispensed).concat(pad(fc.length)), borderColor: '#8a877c', backgroundColor: '#8a877c', borderDash: [2,3], tension: .25 },
+    { label: 'AI forecast', data: pad(hist.length - 1).concat([lastActual]).concat(fc.map(r => r.Predicted_Demand)), borderColor: '#FFA542', backgroundColor: '#FFA542', borderDash: [6,4], tension: .25 }
+  ]},
+  options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: false, grid: { color: '#eeece5' } }, x: { grid: { display: false } } } }
+});
+new Chart(document.getElementById('cats'), {
+  type: 'bar',
+  data: { labels: cats.map(c => c.Category), datasets: [{ data: cats.map(c => c.Total), backgroundColor: '#FFA542', borderRadius: 6 }] },
+  options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid: { color: '#eeece5' } }, y: { grid: { display: false } } } }
+});
+</script>
+{% endblock %}

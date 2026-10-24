@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Dispensing · MedStock AI{% endblock %}
+{% block content %}
+<h1>Dispensing</h1>
+<p class="sub">Search a medicine and confirm the quantity to dispense. Stock updates automatically.</p>
+
+<div class="grid g2">
+  <div class="card">
+    <form class="search" method="get">
+      <input name="q" value="{{ q }}" placeholder="Search by name or category…">
+      <button class="btn dark">Search</button>
+    </form>
+    <table>
+      <tr><th>Medicine</th><th>Category</th><th class="num">In stock</th><th>Status</th><th>Dispense</th></tr>
+      {% for m in meds %}
+      <tr>
+        <td><b>{{ m.Medicine_Name }}</b><div class="muted">{{ m.Unit }}</div></td>
+        <td>{{ m.Category }}</td>
+        <td class="num">{{ m.Current_Stock }}</td>
+        <td><span class="pill s-{{ m.Stock_Status.split()[0] }}">{{ m.Stock_Status }}</span></td>
+        <td>
+          <form class="inline" method="post" action="{{ url_for('pharmacist', q=q) }}">
+            <input type="hidden" name="medicine_id" value="{{ m.Medicine_ID }}">
+            <input type="number" name="quantity" min="1" max="{{ m.Current_Stock }}" value="1" required>
+            <button class="btn sm">Confirm</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">No medicines match “{{ q }}”.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Recent dispensing</h2>
+    {% for r in recent %}
+      <div class="alert-item">
+        <div><b>{{ r.Medicine_Name }}</b><div class="muted">{{ r.Full_Name }} · {{ r.Dispensed_At.strftime('%d %b %H:%M') }}</div></div>
+        <div><b>−{{ r.Quantity }}</b></div>
+      </div>
+    {% else %}
+      <p class="muted">Nothing dispensed yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

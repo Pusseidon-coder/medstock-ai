@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Inventory · MedStock AI{% endblock %}
+{% block content %}
+<h1>Inventory dashboard</h1>
+<p class="sub">Stock levels, AI forecast alerts, and restock requests.</p>
+
+<div class="grid g3" style="margin-bottom:20px">
+  <div class="card kpi"><div class="n">{{ totals.count }}</div><div class="l">Medicines tracked</div></div>
+  <div class="card kpi {{ 'alert' if totals.alerts }}"><div class="n">{{ totals.alerts }}</div><div class="l">Active alerts</div></div>
+  <div class="card kpi"><div class="n">{{ totals.pending }}</div><div class="l">Requests awaiting manager</div></div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Stock levels</h2>
+    <table>
+      <tr><th>Medicine</th><th class="num">Stock</th><th class="num">Minimum</th><th class="num">Next-month forecast</th><th>Status</th></tr>
+      {% for s in stock %}
+      <tr>
+        <td><b>{{ s.Medicine_Name }}</b><div class="muted">{{ s.Category }} · {{ s.Unit }}</div></td>
+        <td class="num">{{ s.Current_Stock }}</td>
+        <td class="num">{{ s.Minimum_Stock }}</td>
+        <td class="num">{{ s.Predicted_Demand if s.Predicted_Demand is not none else '—' }}</td>
+        <td><span class="pill s-{{ s.Stock_Status.split()[0] }}">{{ s.Stock_Status }}</span></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="grid" style="align-content:start">
+    <div class="card">
+      <h2>Alerts</h2>
+      {% for a in alerts %}
+        <div class="alert-item">
+          <div><b>{{ a.Medicine_Name }}</b>
+            <div class="muted">Stock {{ a.Current_Stock }} · min {{ a.Minimum_Stock }}{% if a.Predicted_Demand %} · forecast {{ a.Predicted_Demand }}{% endif %}</div></div>
+          <span class="pill s-{{ a.Stock_Status.split()[0] }}">{{ a.Stock_Status }}</span>
+        </div>
+      {% else %}
+        <p class="muted">All medicines are above minimum and cover next month's forecast.</p>
+      {% endfor %}
+    </div>
+
+    <form class="card" method="post">
+      <h2>New restock request</h2>
+      <label>Medicine</label>
+      <select name="medicine_id" required>
+        {% for s in stock %}<option value="{{ s.Medicine_ID }}">{{ s.Medicine_Name }}{% if s.Suggested_Order %} — suggested {{ s.Suggested_Order }}{% endif %}</option>{% endfor %}
+      </select>
+      <label>Quantity</label>
+      <input type="number" name="quantity" min="1" required>
+      <label>Supplier</label>
+      <select name="supplier_id">
+        <option value="">— any —</option>
+        {% for s in suppliers %}<option value="{{ s.Supplier_ID }}">{{ s.Supplier_Name }}</option>{% endfor %}
+      </select>
+      <label>Reason</label>
+      <input name="reason" placeholder="e.g. forecast shortage next month">
+      <p style="margin-top:16px"><button class="btn">Submit request</button></p>
+    </form>
+
+    <div class="card">
+      <h2>Recent requests</h2>
+      {% for r in reqs %}
+        <div class="alert-item">
+          <div><b>{{ r.Medicine_Name }}</b> × {{ r.Quantity }}<div class="muted">#{{ r.Request_ID }} · {{ r.Requested_At.strftime('%d %b %H:%M') }}{% if r.Manager_Note %} · “{{ r.Manager_Note }}”{% endif %}</div></div>
+          <span class="pill s-{{ r.Status }}">{{ r.Status }}</span>
+        </div>
+      {% else %}
+        <p class="muted">No requests yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
