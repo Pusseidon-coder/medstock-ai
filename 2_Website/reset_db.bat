@@ -1,0 +1,22 @@
+@echo off
+cd /d %~dp0
+title MedStock AI - Reset database
+echo.
+echo   This restores the ORIGINAL data (deletes stock changes, dispensing and requests).
+echo   Close the website window first.
+echo.
+set /p OK=Type Y and press Enter to continue:
+if /i not "%OK%"=="Y" goto :eof
+if not exist .venv (
+  echo Run run.bat once first.
+  pause
+  goto :eof
+)
+call .venv\Scripts\activate
+set /p MYSQL_PASSWORD=Type your MySQL root password and press Enter:
+cls
+echo.
+python reset_db.py
+echo.
+echo   Now start the site again with run.bat
+pause
