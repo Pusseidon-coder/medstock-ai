@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Welcome, {{ user.full_name or user.username }}</h1>
+<p class="muted">{{ ROLE_LABELS[user.role] }} dashboard</p>
+
+<div class="cards">
+  <div class="card"><span>Medicines</span><b>{{ stats.medicines }}</b></div>
+  <div class="card info"><span>Units in stock</span><b>{{ stats.stock_units }}</b></div>
+  <div class="card warn"><span>Low-stock items</span><b>{{ stats.low_stock }}</b></div>
+  <div class="card danger"><span>Open alerts</span><b>{{ stats.alerts }}</b></div>
+  {% if user.role == 'hospital_manager' %}
+  <div class="card"><span>Facilities</span><b>{{ stats.hospitals }}</b></div>
+  {% endif %}
+</div>
+
+<h2>Latest alerts</h2>
+{% if alerts %}
+<table>
+  <tr><th>Type</th><th>Severity</th><th>Message</th><th>Date</th></tr>
+  {% for a in alerts %}
+  <tr><td>{{ a.type }}</td><td><span class="pill {{ a.severity }}">{{ a.severity }}</span></td>
+      <td>{{ a.message }}</td><td>{{ a.created_at.strftime('%Y-%m-%d') }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">No open alerts.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in · MedStock AI{% endblock %}
+{% block public %}
+<div class="login-wrap">
+  <form method="post" class="login-card">
+    <div class="brand big">MedStock <span>AI</span></div>
+    <p class="muted">AI-powered medical supply monitoring</p>
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    <label>Username<input name="username" required autofocus></label>
+    <label>Password<input name="password" type="password" required></label>
+    <button type="submit">Sign in</button>
+  </form>
+</div>
+{% endblock %}
