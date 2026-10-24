@@ -7,3 +7,4 @@ venv/
 *.zip
 _ms_latest.tgz
 model_metrics.json
+apply_passwords.*
