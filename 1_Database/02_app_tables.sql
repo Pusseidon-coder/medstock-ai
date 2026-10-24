@@ -1,8 +1,3 @@
--- =====================================================
--- MedStock AI - App tables (run AFTER medstock_ai_excel_match.sql)
--- Adds users, dispensing log and restock requests.
--- Does NOT change the 6 Excel tables.
--- =====================================================
 USE medstock_ai;
 
 DROP TABLE IF EXISTS Restock_Requests;
