@@ -1,8 +1,3 @@
--- =====================================================
--- MedStock AI - Medical Inventory Database (MySQL 8)
--- Output of each table matches medstock_all_tables.xlsx exactly
--- (same table names, same columns, same order, same data)
--- =====================================================
 DROP DATABASE IF EXISTS medstock_ai;
 CREATE DATABASE medstock_ai CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE medstock_ai;
