@@ -35,20 +35,20 @@ const labels = hist.map(r => r.Month).concat(fc.map(r => r.Forecast_Date));
 const pad = n => Array(n).fill(null);
 const lastActual = hist.length ? hist[hist.length-1].Quantity_Requested : null;
 Chart.defaults.font.family = '"DM Sans", system-ui, sans-serif';
-Chart.defaults.color = '#6b6a63';
+Chart.defaults.color = '#5f6b70';
 new Chart(document.getElementById('trend'), {
   type: 'line',
   data: { labels, datasets: [
-    { label: 'Requested', data: hist.map(r => r.Quantity_Requested).concat(pad(fc.length)), borderColor: '#161613', backgroundColor: '#161613', tension: .25 },
-    { label: 'Dispensed', data: hist.map(r => r.Quantity_Dispensed).concat(pad(fc.length)), borderColor: '#8a877c', backgroundColor: '#8a877c', borderDash: [2,3], tension: .25 },
-    { label: 'AI forecast', data: pad(hist.length - 1).concat([lastActual]).concat(fc.map(r => r.Predicted_Demand)), borderColor: '#FFA542', backgroundColor: '#FFA542', borderDash: [6,4], tension: .25 }
+    { label: 'Requested', data: hist.map(r => r.Quantity_Requested).concat(pad(fc.length)), borderColor: '#4A6A7E', backgroundColor: '#4A6A7E', tension: .25 },
+    { label: 'Dispensed', data: hist.map(r => r.Quantity_Dispensed).concat(pad(fc.length)), borderColor: '#AFB7B1', backgroundColor: '#AFB7B1', borderDash: [2,3], tension: .25 },
+    { label: 'AI forecast', data: pad(hist.length - 1).concat([lastActual]).concat(fc.map(r => r.Predicted_Demand)), borderColor: '#7FA6BB', backgroundColor: '#7FA6BB', borderDash: [6,4], tension: .25 }
   ]},
-  options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: false, grid: { color: '#eeece5' } }, x: { grid: { display: false } } } }
+  options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: false, grid: { color: '#e4e7e6' } }, x: { grid: { display: false } } } }
 });
 new Chart(document.getElementById('cats'), {
   type: 'bar',
-  data: { labels: cats.map(c => c.Category), datasets: [{ data: cats.map(c => c.Total), backgroundColor: '#FFA542', borderRadius: 6 }] },
-  options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid: { color: '#eeece5' } }, y: { grid: { display: false } } } }
+  data: { labels: cats.map(c => c.Category), datasets: [{ data: cats.map(c => c.Total), backgroundColor: '#7FA6BB', borderRadius: 6 }] },
+  options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid: { color: '#e4e7e6' } }, y: { grid: { display: false } } } }
 });
 </script>
 {% endblock %}

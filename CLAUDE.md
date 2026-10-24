@@ -33,4 +33,4 @@ W7: simulated supplier API on manager approval; reorder point + stock-out risk.
 - Prefer concise answers.
 - Never put the MySQL password in code or commits.
 - Use parameterized queries (%s), never string-formatted SQL.
-- UI colors: #161613, #FFA542, #EDEBE3, font DM Sans.
+- UI colors (blue palette): #4A6A7E primary, #7FA6BB accent, #AFB7B1, #C6CAC6, #D6D6D6 background; font DM Sans. Old gold theme backed up as *.backup-gold.*
