@@ -1,12 +1,17 @@
 """MedStock AI - Flask backend connected to the medstock_ai MySQL database."""
+import csv
+import io
 import os
+import random
+from datetime import datetime
 from functools import wraps
 
 import mysql.connector
-from flask import (Flask, flash, jsonify, redirect, render_template, request,
-                   session, url_for)
+from flask import (Flask, Response, flash, jsonify, redirect, render_template,
+                   request, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
+import ai_forecast
 import config
 
 app = Flask(__name__)
@@ -62,6 +67,40 @@ def seed_users():
             execute("INSERT INTO Users (Full_Name, Username, Password_Hash, Role, Hospital_ID) "
                     "VALUES (%s, %s, %s, %s, 1)",
                     (name, username, generate_password_hash("1234"), role))
+
+
+def ensure_view():
+    """Make sure v_stock_status prefers the AI model's forecast (same as 1_Database/04)."""
+    path = os.path.join(os.path.dirname(__file__), "..", "1_Database", "04_ai_forecast_view.sql")
+    with open(path, encoding="utf-8") as f:
+        sql = f.read()
+    stmt = sql[sql.index("CREATE OR REPLACE VIEW"):].strip().rstrip(";")
+    execute(stmt)
+
+
+SEVERITY = {"Out of stock": 1, "Low": 2, "Forecast shortage": 3}
+
+
+def get_alerts():
+    """Active alerts from the stock view, most urgent first, with days of stock left."""
+    rows = query("SELECT * FROM v_stock_status WHERE Stock_Status <> 'OK'")
+    for r in rows:
+        daily = (r["Predicted_Demand"] or 0) / 30
+        r["Days_Left"] = int(r["Current_Stock"] / daily) if daily else None
+        r["Level"] = "high" if r["Stock_Status"] in ("Out of stock", "Low") else "medium"
+    rows.sort(key=lambda r: (SEVERITY[r["Stock_Status"]], r["Days_Left"] or 0))
+    return rows
+
+
+@app.context_processor
+def inject_alert_count():
+    if "user_id" not in session:
+        return {}
+    try:
+        n = query("SELECT COUNT(*) AS n FROM v_stock_status WHERE Stock_Status <> 'OK'", one=True)["n"]
+    except Exception:
+        n = 0
+    return {"alert_count": n}
 
 
 # ---------------- auth ----------------
@@ -137,7 +176,13 @@ def dispense(medicine_id, qty, user_id):
         cur.execute("INSERT INTO Dispensing (Medicine_ID, Quantity, User_ID) VALUES (%s, %s, %s)",
                     (medicine_id, qty, user_id))
         conn.commit()
-        return True, f"Dispensed {qty} × {row['Medicine_Name']}. Remaining: {row['Current_Stock'] - qty}."
+        left = row["Current_Stock"] - qty
+        msg = f"Dispensed {qty} × {row['Medicine_Name']}. Remaining: {left}."
+        st = query("SELECT Stock_Status FROM v_stock_status WHERE Medicine_ID = %s",
+                   (medicine_id,), one=True)
+        if st and st["Stock_Status"] != "OK":
+            msg += f" ⚠ Alert: {st['Stock_Status']} — the Warehouse Officer has been notified."
+        return True, msg
     except Exception as e:
         conn.rollback()
         return False, f"Error: {e}"
@@ -179,12 +224,17 @@ def warehouse():
 def manager():
     if request.method == "POST":
         decision = request.form["decision"]
+        rid = request.form["request_id"]
         if decision in ("Approved", "Rejected"):
+            note = request.form.get("note", "").strip()
+            if decision == "Approved":
+                order = supplier_api_order(rid)
+                note = (note + " · " if note else "") + order["message"]
             execute("UPDATE Restock_Requests SET Status = %s, Decided_By = %s, Decided_At = NOW(), "
                     "Manager_Note = %s WHERE Request_ID = %s AND Status = 'Pending'",
-                    (decision, session["user_id"], request.form.get("note", ""),
-                     request.form["request_id"]))
-            flash(f"Request #{request.form['request_id']} {decision.lower()}.", "success")
+                    (decision, session["user_id"], note[:255], rid))
+            flash(f"Request #{rid} {decision.lower()}." +
+                  (f" {order['message']}" if decision == "Approved" else ""), "success")
         return redirect(url_for("manager"))
     pending = query("SELECT r.*, m.Medicine_Name, m.Unit, s.Supplier_Name, u.Full_Name AS Requester, "
                     "v.Current_Stock, v.Minimum_Stock, v.Predicted_Demand "
@@ -208,7 +258,9 @@ def reports():
     history = query("SELECT DATE_FORMAT(`Date`, '%Y-%m') AS Month, Quantity_Requested, Quantity_Dispensed "
                     "FROM Demand_History WHERE Medicine_ID = %s ORDER BY `Date`", (mid,))
     forecast = query("SELECT DATE_FORMAT(Forecast_Date, '%Y-%m-%d') AS Forecast_Date, Predicted_Demand, Model "
-                     "FROM Forecasts WHERE Medicine_ID = %s ORDER BY Forecast_Date", (mid,))
+                     "FROM Forecasts WHERE Medicine_ID = %s AND Model = "
+                     "(SELECT Model FROM v_stock_status WHERE Medicine_ID = %s) "
+                     "ORDER BY Forecast_Date", (mid, mid))
     by_cat = query("SELECT m.Category, SUM(d.Quantity_Dispensed) AS Total "
                    "FROM Demand_History d JOIN Medicines m ON m.Medicine_ID = d.Medicine_ID "
                    "GROUP BY m.Category ORDER BY Total DESC")
@@ -221,6 +273,97 @@ def reports():
                 r[k] = int(v)
     return render_template("reports.html", meds=meds, mid=mid, history=history,
                            forecast=forecast, by_cat=by_cat, shortages=shortages)
+
+
+def supplier_api_order(request_id):
+    """Simulated supplier API: confirms the order and delivers it (stock goes up)."""
+    req = query("SELECT r.Medicine_ID, r.Quantity, COALESCE(s.Supplier_Name, 'Default supplier') AS Supplier "
+                "FROM Restock_Requests r LEFT JOIN Suppliers s ON s.Supplier_ID = r.Supplier_ID "
+                "WHERE r.Request_ID = %s AND r.Status = 'Pending'", (request_id,), one=True)
+    if not req:
+        return {"ok": False, "message": "Request not found."}
+    order_no = f"SO-{datetime.now():%y%m%d}-{random.randint(1000, 9999)}"
+    execute("UPDATE Medicines SET Current_Stock = Current_Stock + %s, Last_Updated = CURDATE() "
+            "WHERE Medicine_ID = %s", (req["Quantity"], req["Medicine_ID"]))
+    return {"ok": True, "order_no": order_no,
+            "message": f"Supplier order {order_no} confirmed by {req['Supplier']}; "
+                       f"{req['Quantity']} units delivered to stock."}
+
+
+# ---------------- Alerts (all roles) ----------------
+@app.route("/alerts")
+@login_required()
+def alerts():
+    pending = query("SELECT COUNT(*) AS n FROM Restock_Requests WHERE Status = 'Pending'", one=True)["n"]
+    return render_template("alerts.html", alerts=get_alerts(), pending=pending)
+
+
+# ---------------- AI forecasting (Manager + Warehouse) ----------------
+@app.route("/forecasts", methods=["GET", "POST"])
+@login_required("Hospital Manager", "Warehouse Officer")
+def forecasts():
+    if request.method == "POST":
+        conn = get_conn()
+        try:
+            s = ai_forecast.run(conn)
+            flash(f"AI model trained on {s['medicines']} medicines. Best model: {s['best']} "
+                  f"(WAPE {s['metrics'][s['best']]['WAPE']}%). {s['saved']} forecasts saved.", "success")
+        except Exception as e:
+            flash(f"AI model failed: {e}", "error")
+        finally:
+            conn.close()
+        return redirect(url_for("forecasts"))
+    run = ai_forecast.last_run()
+    rows = query("SELECT v.Medicine_ID, v.Medicine_Name, v.Current_Stock, v.Minimum_Stock, v.Stock_Status, "
+                 "v.Model, f.Forecast_Date, f.Predicted_Demand FROM v_stock_status v "
+                 "LEFT JOIN Forecasts f ON f.Medicine_ID = v.Medicine_ID AND f.Model = v.Model "
+                 "ORDER BY v.Medicine_Name, f.Forecast_Date")
+    table, months = {}, []
+    for r in rows:
+        t = table.setdefault(r["Medicine_ID"], {"name": r["Medicine_Name"], "stock": r["Current_Stock"],
+                                                "min": r["Minimum_Stock"], "status": r["Stock_Status"],
+                                                "model": r["Model"], "f": {}})
+        if r["Forecast_Date"]:
+            k = r["Forecast_Date"].strftime("%b %Y")
+            t["f"][k] = r["Predicted_Demand"]
+            if k not in months:
+                months.append(k)
+    months.sort(key=lambda k: datetime.strptime(k, "%b %Y"))
+    return render_template("forecasts.html", run=run, table=list(table.values()), months=months)
+
+
+# ---------------- Full report (printable / PDF) + CSV export ----------------
+@app.route("/report")
+@login_required("Hospital Manager", "Warehouse Officer")
+def full_report():
+    stock = query("SELECT * FROM v_stock_status ORDER BY FIELD(Stock_Status,"
+                  "'Out of stock','Low','Forecast shortage','OK'), Medicine_Name")
+    status_counts = {}
+    for s in stock:
+        status_counts[s["Stock_Status"]] = status_counts.get(s["Stock_Status"], 0) + 1
+    reqs = query("SELECT Status, COUNT(*) AS n, COALESCE(SUM(Quantity), 0) AS units "
+                 "FROM Restock_Requests GROUP BY Status")
+    top = query("SELECT m.Medicine_Name, m.Category, SUM(d.Quantity_Requested) AS Demand "
+                "FROM Demand_History d JOIN Medicines m ON m.Medicine_ID = d.Medicine_ID "
+                "GROUP BY m.Medicine_ID ORDER BY Demand DESC LIMIT 5")
+    dispensed = query("SELECT COUNT(*) AS n, COALESCE(SUM(Quantity), 0) AS units FROM Dispensing", one=True)
+    return render_template("full_report.html", stock=stock, status_counts=status_counts,
+                           reqs=reqs, top=top, dispensed=dispensed, alerts=get_alerts(),
+                           run=ai_forecast.last_run(), now=datetime.now())
+
+
+@app.route("/export/stock.csv")
+@login_required("Hospital Manager", "Warehouse Officer")
+def export_stock():
+    rows = query("SELECT Medicine_ID, Medicine_Name, Category, Unit, Current_Stock, Minimum_Stock, "
+                 "Forecast_Date, Predicted_Demand, Model, Stock_Status, Suggested_Order "
+                 "FROM v_stock_status ORDER BY Medicine_ID")
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=list(rows[0].keys()) if rows else ["empty"])
+    w.writeheader()
+    w.writerows(rows)
+    return Response("\ufeff" + buf.getvalue(), mimetype="text/csv",
+                    headers={"Content-Disposition": "attachment; filename=medstock_stock_report.csv"})
 
 
 # ---------------- JSON API (for the AI module & simulated supplier API) ----------------
@@ -264,4 +407,5 @@ def api_save_forecasts():
 
 if __name__ == "__main__":
     seed_users()
+    ensure_view()
     app.run(debug=False, port=5000)

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Alerts · MedStock AI{% endblock %}
+{% block content %}
+<h1>Alerts</h1>
+<p class="sub">Automatic alerts from current stock and the AI forecast for next month.</p>
+
+<div class="grid g3" style="margin-bottom:20px">
+  <div class="card kpi {{ 'alert' if alerts|selectattr('Level','equalto','high')|list }}">
+    <div class="n">{{ alerts|selectattr('Level','equalto','high')|list|length }}</div><div class="l">Critical (out of stock / below minimum)</div></div>
+  <div class="card kpi"><div class="n">{{ alerts|selectattr('Level','equalto','medium')|list|length }}</div><div class="l">Forecast shortages (AI)</div></div>
+  <div class="card kpi"><div class="n">{{ pending }}</div><div class="l">Restock requests pending</div></div>
+</div>
+
+<div class="card">
+  <h2>Active alerts</h2>
+  <table>
+    <tr><th>Medicine</th><th class="num">Stock</th><th class="num">Minimum</th><th class="num">AI forecast (next month)</th><th class="num">Days of stock left</th><th>Alert</th><th>Action</th></tr>
+    {% for a in alerts %}
+    <tr>
+      <td class="lvl-{{ a.Level }}"><b>{{ a.Medicine_Name }}</b><div class="muted">{{ a.Category }}</div></td>
+      <td class="num">{{ a.Current_Stock }}</td>
+      <td class="num">{{ a.Minimum_Stock }}</td>
+      <td class="num">{{ a.Predicted_Demand if a.Predicted_Demand is not none else '—' }}{% if a.Model %}<div class="muted">{{ a.Model }}</div>{% endif %}</td>
+      <td class="num">{{ a.Days_Left if a.Days_Left is not none else '—' }}</td>
+      <td><span class="pill s-{{ a.Stock_Status.split()[0] }}">{{ a.Stock_Status }}</span></td>
+      <td class="muted">
+        {% if session.role == 'Warehouse Officer' %}<a href="{{ url_for('warehouse') }}">Request {{ a.Suggested_Order }} units</a>
+        {% elif session.role == 'Hospital Manager' %}Suggested order: {{ a.Suggested_Order }}
+        {% else %}Inform the warehouse{% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="muted">No active alerts — every medicine is above minimum and covers next month's AI forecast.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

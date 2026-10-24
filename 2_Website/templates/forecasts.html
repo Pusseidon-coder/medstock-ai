@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}AI Forecast · MedStock AI{% endblock %}
+{% block content %}
+<div class="report-head">
+  <div>
+    <h1>AI demand forecast</h1>
+    <p class="sub">XGBoost trained on monthly demand history, compared with baseline models, forecasting the next 3 months.</p>
+  </div>
+  <form method="post" onsubmit="this.querySelector('button').textContent='Training…';">
+    <button class="btn dark">Run AI forecast</button>
+  </form>
+</div>
+
+{% if run %}
+<div class="grid g2" style="margin-bottom:20px">
+  <div class="card">
+    <h2>Model comparison (backtest on the last {{ run.test_months }} months)</h2>
+    <table class="metrics">
+      <tr><th>Model</th><th class="num">MAE</th><th class="num">RMSE</th><th class="num">WAPE</th></tr>
+      {% for name, m in run.metrics.items() %}
+      <tr>
+        <td class="{{ 'best' if name == run.best }}">{{ name }}{% if name == run.best %} ✓ selected{% endif %}</td>
+        <td class="num {{ 'best' if name == run.best }}">{{ m.MAE }}</td>
+        <td class="num {{ 'best' if name == run.best }}">{{ m.RMSE }}</td>
+        <td class="num {{ 'best' if name == run.best }}">{{ m.WAPE }}%</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <p class="muted" style="margin-top:12px">Lower is better. MAE = average error in units · RMSE = penalises big errors · WAPE = total error as % of total demand.</p>
+  </div>
+  <div class="card">
+    <h2>Last training run</h2>
+    <p><span class="tag">{{ run.best }}</span></p>
+    <p class="muted">Run at {{ run.ran_at }}<br>
+      Data: {{ run.period }} · {{ run.medicines }} medicines<br>
+      Train: first {{ run.train_months }} months · Test: last {{ run.test_months }} months<br>
+      {{ run.saved }} forecasts saved to the database</p>
+  </div>
+</div>
+{% else %}
+<div class="card" style="margin-bottom:20px">
+  <p>The AI model hasn't been run yet. Click <b>Run AI forecast</b> to train it — the alerts and the warehouse dashboard will then use its forecasts.</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Forecasted demand per medicine</h2>
+  <table>
+    <tr><th>Medicine</th><th class="num">Stock</th><th class="num">Minimum</th>
+      {% for m in months %}<th class="num">{{ m }}</th>{% endfor %}<th>Model</th><th>Status</th></tr>
+    {% for t in table %}
+    <tr>
+      <td><b>{{ t.name }}</b></td>
+      <td class="num">{{ t.stock }}</td>
+      <td class="num">{{ t.min }}</td>
+      {% for m in months %}<td class="num">{{ t.f.get(m, '—') }}</td>{% endfor %}
+      <td class="muted">{{ t.model or '—' }}</td>
+      <td><span class="pill s-{{ t.status.split()[0] }}">{{ t.status }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

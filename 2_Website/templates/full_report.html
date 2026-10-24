@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Full report · MedStock AI{% endblock %}
+{% block content %}
+<div class="report">
+<div class="report-head">
+  <div>
+    <h1>MedStock AI — Inventory report</h1>
+    <p class="sub">Generated {{ now.strftime('%d %B %Y, %H:%M') }} by {{ session.name }} ({{ session.role }})</p>
+  </div>
+  <div class="inline no-print">
+    <a class="btn ghost" href="{{ url_for('export_stock') }}">Download CSV</a>
+    <button class="btn dark" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+</div>
+
+<section class="grid g3">
+  <div class="card kpi"><div class="n">{{ stock|length }}</div><div class="l">Medicines tracked</div></div>
+  <div class="card kpi {{ 'alert' if alerts }}"><div class="n">{{ alerts|length }}</div><div class="l">Active alerts</div></div>
+  <div class="card kpi"><div class="n">{{ dispensed.units }}</div><div class="l">Units dispensed in the system ({{ dispensed.n }} transactions)</div></div>
+</section>
+
+<section class="card">
+  <h2>1. Stock status summary</h2>
+  <table>
+    <tr><th>Status</th><th class="num">Medicines</th></tr>
+    {% for st in ['Out of stock','Low','Forecast shortage','OK'] %}
+    <tr><td><span class="pill s-{{ st.split()[0] }}">{{ st }}</span></td><td class="num">{{ status_counts.get(st, 0) }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="card">
+  <h2>2. AI forecasting model</h2>
+  {% if run %}
+  <p>Selected model: <b>{{ run.best }}</b> (trained {{ run.ran_at }} on {{ run.period }}, {{ run.medicines }} medicines).</p>
+  <table>
+    <tr><th>Model</th><th class="num">MAE</th><th class="num">RMSE</th><th class="num">WAPE</th></tr>
+    {% for name, m in run.metrics.items() %}
+    <tr><td>{{ name }}{% if name == run.best %} ✓{% endif %}</td><td class="num">{{ m.MAE }}</td><td class="num">{{ m.RMSE }}</td><td class="num">{{ m.WAPE }}%</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">The AI model has not been run yet (AI Forecast page).</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>3. Active alerts</h2>
+  <table>
+    <tr><th>Medicine</th><th class="num">Stock</th><th class="num">Minimum</th><th class="num">Forecast</th><th class="num">Suggested order</th><th>Alert</th></tr>
+    {% for a in alerts %}
+    <tr><td>{{ a.Medicine_Name }}</td><td class="num">{{ a.Current_Stock }}</td><td class="num">{{ a.Minimum_Stock }}</td>
+        <td class="num">{{ a.Predicted_Demand or '—' }}</td><td class="num">{{ a.Suggested_Order }}</td>
+        <td><span class="pill s-{{ a.Stock_Status.split()[0] }}">{{ a.Stock_Status }}</span></td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No active alerts.</td></tr>{% endfor %}
+  </table>
+</section>
+
+<section class="card">
+  <h2>4. Full stock list</h2>
+  <table>
+    <tr><th>Medicine</th><th>Category</th><th class="num">Stock</th><th class="num">Minimum</th><th class="num">Next-month forecast</th><th>Status</th></tr>
+    {% for s in stock %}
+    <tr><td>{{ s.Medicine_Name }}</td><td>{{ s.Category }}</td><td class="num">{{ s.Current_Stock }}</td><td class="num">{{ s.Minimum_Stock }}</td>
+        <td class="num">{{ s.Predicted_Demand if s.Predicted_Demand is not none else '—' }}</td>
+        <td><span class="pill s-{{ s.Stock_Status.split()[0] }}">{{ s.Stock_Status }}</span></td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="grid g2">
+  <div class="card">
+    <h2>5. Top-demand medicines (2025)</h2>
+    <table>
+      <tr><th>Medicine</th><th>Category</th><th class="num">Units requested</th></tr>
+      {% for t in top %}<tr><td>{{ t.Medicine_Name }}</td><td>{{ t.Category }}</td><td class="num">{{ t.Demand }}</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2>6. Restock requests</h2>
+    <table>
+      <tr><th>Status</th><th class="num">Requests</th><th class="num">Units</th></tr>
+      {% for r in reqs %}<tr><td><span class="pill s-{{ r.Status }}">{{ r.Status }}</span></td><td class="num">{{ r.n }}</td><td class="num">{{ r.units }}</td></tr>
+      {% else %}<tr><td colspan="3" class="muted">No requests yet.</td></tr>{% endfor %}
+    </table>
+  </div>
+</section>
+</div>
+{% endblock %}

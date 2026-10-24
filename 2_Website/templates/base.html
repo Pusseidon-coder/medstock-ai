@@ -16,10 +16,14 @@
       <a href="{{ url_for('pharmacist') }}" class="{{ 'active' if request.endpoint=='pharmacist' }}">Dispensing</a>
     {% elif session.role == 'Warehouse Officer' %}
       <a href="{{ url_for('warehouse') }}" class="{{ 'active' if request.endpoint=='warehouse' }}">Inventory</a>
-      <a href="{{ url_for('reports') }}" class="{{ 'active' if request.endpoint=='reports' }}">Reports</a>
     {% elif session.role == 'Hospital Manager' %}
       <a href="{{ url_for('manager') }}" class="{{ 'active' if request.endpoint=='manager' }}">Requests</a>
+    {% endif %}
+    <a href="{{ url_for('alerts') }}" class="{{ 'active' if request.endpoint=='alerts' }}">Alerts{% if alert_count %} <span class="badge">{{ alert_count }}</span>{% endif %}</a>
+    {% if session.role in ('Warehouse Officer', 'Hospital Manager') %}
+      <a href="{{ url_for('forecasts') }}" class="{{ 'active' if request.endpoint=='forecasts' }}">AI Forecast</a>
       <a href="{{ url_for('reports') }}" class="{{ 'active' if request.endpoint=='reports' }}">Reports</a>
+      <a href="{{ url_for('full_report') }}" class="{{ 'active' if request.endpoint=='full_report' }}">Full report</a>
     {% endif %}
   </nav>
   <div class="who"><b>{{ session.name }}</b> · {{ session.role }} <a href="{{ url_for('logout') }}">Log out</a></div>

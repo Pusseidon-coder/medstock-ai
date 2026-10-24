@@ -17,10 +17,13 @@ Users (roles: Pharmacist / Warehouse Officer / Hospital Manager), Dispensing, Re
 View `v_stock_status`: stock + next forecast + Stock_Status + Suggested_Order.
 Inventory was merged into Medicines on purpose (was 1:1 and duplicated) — don't recreate it.
 SQL scripts in `1_Database` run in order 01 → 02 → 03; 01 DROPS the database, 03 runs only once.
+`04_ai_forecast_view.sql` redefines v_stock_status to prefer AI forecasts; app.py applies it automatically on start.
 
 ## Website
 Roles: Pharmacist (search + dispense, transactional with FOR UPDATE), Warehouse Officer (dashboard, alerts, restock requests),
 Hospital Manager (approve/reject), Reports (Chart.js). Demo logins pharmacist/warehouse/manager, password 1234.
+Alerts page (all roles, nav badge), AI Forecast page (Run button → `2_Website/ai_forecast.py`: pooled XGBoost on growth features vs Naive / Moving Average, backtest last 3 months, MAE/RMSE/WAPE, saves 3-month forecasts; metrics in model_metrics.json),
+Full report (/report, print to PDF) + CSV export (/export/stock.csv). Manager approval calls a simulated supplier API that adds the units to stock.
 API for the AI model: GET /api/stock, GET /api/demand/<id>, POST /api/forecasts.
 
 ## Next steps in the plan
