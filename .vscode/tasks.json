@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run MedStock AI",
+      "type": "process",
+      "command": "${workspaceFolder}\\2_Website\\.venv\\Scripts\\python.exe",
+      "args": ["app.py"],
+      "options": {
+        "cwd": "${workspaceFolder}\\2_Website",
+        "env": { "MYSQL_PASSWORD": "${input:mysqlPassword}" }
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "group": { "kind": "build", "isDefault": true }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "mysqlPassword",
+      "type": "promptString",
+      "description": "MySQL root password",
+      "password": true
+    }
+  ]
+}
