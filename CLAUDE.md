@@ -28,7 +28,7 @@ API for the AI model: GET /api/stock, GET /api/demand/<id>, POST /api/forecasts.
 
 ## Next steps in the plan
 W4: Kaggle data prep + baseline models (Seasonal Naive, SARIMA), rolling-origin CV, MAE/RMSE/WAPE.
-W5: XGBoost model, compare to baseline, post forecasts to /api/forecasts, shortage alerts.
+W5: DONE 24 Oct (XGBoost in ai_forecast.py, alerts).
 W7: simulated supplier API on manager approval; reorder point + stock-out risk.
 
 ## Conventions
