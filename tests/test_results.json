@@ -1,0 +1,225 @@
+{
+  "results": [
+    {
+      "id": "T01",
+      "name": "Valid login for each role redirects to its home page",
+      "category": "Authentication",
+      "passed": true,
+      "detail": "3/3 roles",
+      "ms": 195.3
+    },
+    {
+      "id": "T02",
+      "name": "Wrong password is rejected",
+      "category": "Authentication",
+      "passed": true,
+      "detail": "",
+      "ms": 64.2
+    },
+    {
+      "id": "T03",
+      "name": "Protected pages redirect anonymous users to login",
+      "category": "Access control",
+      "passed": true,
+      "detail": "7/7 pages",
+      "ms": 2.0
+    },
+    {
+      "id": "T04",
+      "name": "RBAC: each role is blocked from other roles' pages",
+      "category": "Access control",
+      "passed": true,
+      "detail": "9/9 forbidden requests blocked",
+      "ms": 192.4
+    },
+    {
+      "id": "T05",
+      "name": "SQL injection in the login form does not log in",
+      "category": "Security",
+      "passed": true,
+      "detail": "3 payloads rejected",
+      "ms": 6.1
+    },
+    {
+      "id": "T06",
+      "name": "Passwords are stored as salted hashes, not plain text",
+      "category": "Security",
+      "passed": true,
+      "detail": "scrypt:32768:8:1",
+      "ms": 0.9
+    },
+    {
+      "id": "T07",
+      "name": "Stored text is HTML-escaped (XSS)",
+      "category": "Security",
+      "passed": true,
+      "detail": "",
+      "ms": 141.4
+    },
+    {
+      "id": "T08",
+      "name": "Password policy per role (max 8 chars, ending % & $)",
+      "category": "Security",
+      "passed": true,
+      "detail": "3 valid accepted, 3 invalid rejected",
+      "ms": 0.0
+    },
+    {
+      "id": "T09",
+      "name": "Dispensing reduces stock and logs the transaction",
+      "category": "Functional",
+      "passed": true,
+      "detail": "3000 -> 2900",
+      "ms": 69.5
+    },
+    {
+      "id": "T10",
+      "name": "Dispensing more than available stock is refused",
+      "category": "Validation",
+      "passed": true,
+      "detail": "",
+      "ms": 75.0
+    },
+    {
+      "id": "T11",
+      "name": "Zero or negative quantity is refused",
+      "category": "Validation",
+      "passed": true,
+      "detail": "",
+      "ms": 137.5
+    },
+    {
+      "id": "T12",
+      "name": "Concurrent dispensing never oversells (row lock)",
+      "category": "Reliability",
+      "passed": true,
+      "detail": "5 parallel requests of 30 on stock 100: 3 succeeded, 2 refused, final stock 10",
+      "ms": 24.3
+    },
+    {
+      "id": "T13",
+      "name": "Low-stock alert appears after dispensing below minimum",
+      "category": "Functional",
+      "passed": true,
+      "detail": "",
+      "ms": 145.7
+    },
+    {
+      "id": "T14",
+      "name": "Warehouse request is created as Pending",
+      "category": "Functional",
+      "passed": true,
+      "detail": "",
+      "ms": 64.9
+    },
+    {
+      "id": "T15",
+      "name": "Manager approval calls the supplier API and adds stock",
+      "category": "Functional",
+      "passed": true,
+      "detail": "stock 50 -> 450",
+      "ms": 68.8
+    },
+    {
+      "id": "T16",
+      "name": "An already-decided request cannot be approved twice",
+      "category": "Validation",
+      "passed": true,
+      "detail": "",
+      "ms": 65.1
+    },
+    {
+      "id": "T17",
+      "name": "Rejecting a request leaves stock unchanged",
+      "category": "Functional",
+      "passed": true,
+      "detail": "",
+      "ms": 129.0
+    },
+    {
+      "id": "T18",
+      "name": "AI model trains, backtests and saves 60 forecasts",
+      "category": "AI model",
+      "passed": true,
+      "detail": "best=XGBoost",
+      "ms": 330.8
+    },
+    {
+      "id": "T19",
+      "name": "XGBoost beats both baselines on WAPE",
+      "category": "AI model",
+      "passed": true,
+      "detail": "XGBoost 2.93% vs Naive 5.32% vs MA 5.5%",
+      "ms": 0.0
+    },
+    {
+      "id": "T20",
+      "name": "Forecasts are non-negative integers and the stock view uses them",
+      "category": "AI model",
+      "passed": true,
+      "detail": "",
+      "ms": 1.8
+    },
+    {
+      "id": "T21",
+      "name": "Re-running the model replaces its forecasts (no duplicates)",
+      "category": "AI model",
+      "passed": true,
+      "detail": "",
+      "ms": 166.1
+    },
+    {
+      "id": "T22",
+      "name": "Full report and CSV export are generated",
+      "category": "Functional",
+      "passed": true,
+      "detail": "report + CSV (20 rows)",
+      "ms": 85.1
+    },
+    {
+      "id": "T23",
+      "name": "Page response time (20 requests per page, local)",
+      "category": "Performance",
+      "passed": true,
+      "detail": "slowest page 6.8 ms",
+      "ms": 1089.6
+    }
+  ],
+  "performance_ms": {
+    "/manager": 3.8,
+    "/alerts": 3.6,
+    "/forecasts": 4.0,
+    "/reports": 6.5,
+    "/report": 6.8,
+    "/warehouse": 5.2,
+    "/pharmacist": 4.4,
+    "AI training run": 195.3
+  },
+  "model": {
+    "ran_at": "2026-10-24 22:00",
+    "best": "XGBoost",
+    "metrics": {
+      "Naive": {
+        "MAE": 26.3,
+        "RMSE": 31.0,
+        "WAPE": 5.32
+      },
+      "Moving Average": {
+        "MAE": 27.2,
+        "RMSE": 38.1,
+        "WAPE": 5.5
+      },
+      "XGBoost": {
+        "MAE": 14.5,
+        "RMSE": 22.0,
+        "WAPE": 2.93
+      }
+    },
+    "train_months": 9,
+    "test_months": 3,
+    "medicines": 20,
+    "horizon": 3,
+    "period": "Jan 2025 \u2013 Dec 2025",
+    "saved": 60
+  }
+}
