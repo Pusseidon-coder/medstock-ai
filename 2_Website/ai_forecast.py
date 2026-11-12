@@ -8,6 +8,7 @@ Models compared:
   - Naive           : next month = last month
   - Moving Average  : next month = mean of the last 3 months
   - XGBoost         : gradient-boosted trees on lag / trend / month features
+  - 1D-CNN, LSTM    : deep learning networks (deep_models.py, needs PyTorch)
 Metrics: MAE, RMSE, WAPE (lower is better). The model with the lowest WAPE wins.
 """
 import json
@@ -32,7 +33,10 @@ except ImportError:  # fallback so the site still works if xgboost is not instal
         return GradientBoostingRegressor(n_estimators=300, max_depth=3,
                                          learning_rate=0.05, random_state=42)
 
-AI_MODELS = ("Naive", "Moving Average", "XGBoost", "Gradient Boosting")
+import deep_models
+
+DEEP_NAMES = ("1D-CNN", "LSTM") if deep_models.AVAILABLE else ()
+AI_MODELS = ("Naive", "Moving Average", "XGBoost", "Gradient Boosting", "1D-CNN", "LSTM")
 HORIZON = 3       # months to forecast
 TEST_MONTHS = 3   # months held out for the backtest
 METRICS_FILE = os.path.join(os.path.dirname(__file__), "model_metrics.json")
@@ -132,16 +136,25 @@ def run(conn):
         preds["Moving Average"] += [x * scale[m] for x in predict_ma(hist, TEST_MONTHS)]
         preds[ML_NAME] += [x * scale[m] for x in
                            predict_ml(model_bt, hist, months[split], split, TEST_MONTHS)]
+    for name in DEEP_NAMES:
+        net = deep_models.DeepForecaster(name).fit(scaled, months, split)
+        preds[name] = []
+        for m, s in scaled.items():
+            preds[name] += [x * scale[m] for x in
+                            net.predict(s[:split], months[split], split, TEST_MONTHS)]
     metrics = {name: scores(actual, p) for name, p in preds.items()}
     best = min(metrics, key=lambda k: metrics[k]["WAPE"])
 
     # 2) Retrain on all months and forecast the next HORIZON months with the best model
     model_full = train_ml(scaled, months, n) if best == ML_NAME else None
+    net_full = deep_models.DeepForecaster(best).fit(scaled, months, n) if best in DEEP_NAMES else None
     next_month = (months[-1] % 12) + 1
     forecasts = []
     for m, s in scaled.items():
         if best == ML_NAME:
             p = predict_ml(model_full, s, next_month, n, HORIZON)
+        elif net_full:
+            p = net_full.predict(s, next_month, n, HORIZON)
         elif best == "Naive":
             p = predict_naive(s, HORIZON)
         else:
@@ -151,7 +164,7 @@ def run(conn):
 
     # 3) Save: replace previous AI runs, keep the original Excel forecasts untouched
     wcur = conn.cursor()
-    wcur.execute("DELETE FROM Forecasts WHERE Model IN (%s, %s, %s, %s)", AI_MODELS)
+    wcur.execute("DELETE FROM Forecasts WHERE Model IN (%s, %s, %s, %s, %s, %s)", AI_MODELS)
     wcur.execute("SELECT COALESCE(MAX(Forecast_ID), 0) FROM Forecasts")
     next_id = wcur.fetchone()[0] + 1
     for i, (mid, d, qty) in enumerate(forecasts):

@@ -22,7 +22,7 @@ SQL scripts in `1_Database` run in order 01 → 02 → 03; 01 DROPS the database
 ## Website
 Roles: Pharmacist (search + dispense, transactional with FOR UPDATE), Warehouse Officer (dashboard, alerts, restock requests),
 Hospital Manager (approve/reject), Reports (Chart.js). Demo logins pharmacist/warehouse/manager, password 1234.
-Alerts page (all roles, nav badge), AI Forecast page (Run button → `2_Website/ai_forecast.py`: pooled XGBoost on growth features vs Naive / Moving Average, backtest last 3 months, MAE/RMSE/WAPE, saves 3-month forecasts; metrics in model_metrics.json),
+Alerts page (all roles, nav badge), AI Forecast page (Run button → `2_Website/ai_forecast.py`: pooled XGBoost + deep learning (1D-CNN, LSTM in deep_models.py, PyTorch) vs Naive / Moving Average, backtest last 3 months, MAE/RMSE/WAPE, saves 3-month forecasts; metrics in model_metrics.json),
 Full report (/report, print to PDF) + CSV export (/export/stock.csv). Manager approval calls a simulated supplier API that adds the units to stock.
 API for the AI model: GET /api/stock, GET /api/demand/<id>, POST /api/forecasts.
 

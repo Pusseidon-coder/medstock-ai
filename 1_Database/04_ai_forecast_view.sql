@@ -19,6 +19,6 @@ LEFT JOIN Forecasts f
        ON f.Forecast_ID = (
           SELECT f2.Forecast_ID FROM Forecasts f2
           WHERE f2.Medicine_ID = m.Medicine_ID
-          ORDER BY (f2.Model IN ('XGBoost','Gradient Boosting','Naive','Moving Average')) DESC,
+          ORDER BY (f2.Model IN ('XGBoost','Gradient Boosting','Naive','Moving Average','1D-CNN','LSTM')) DESC,
                    f2.Forecast_Date, f2.Forecast_ID DESC
           LIMIT 1);
