@@ -78,6 +78,15 @@ def ensure_view():
     execute(stmt)
 
 
+def form_int(name, minimum=None):
+    """Integer from the submitted form, or None if it is missing, not a number or too small."""
+    try:
+        value = int(request.form.get(name, ""))
+    except ValueError:
+        return None
+    return value if minimum is None or value >= minimum else None
+
+
 SEVERITY = {"Out of stock": 1, "Low": 2, "Forecast shortage": 3}
 
 
@@ -141,8 +150,11 @@ def logout():
 @login_required("Pharmacist")
 def pharmacist():
     if request.method == "POST":
-        ok, msg = dispense(int(request.form["medicine_id"]), int(request.form["quantity"]),
-                           session["user_id"])
+        mid, qty = form_int("medicine_id"), form_int("quantity")
+        if mid is None or qty is None:
+            ok, msg = False, "Choose a medicine and type a whole-number quantity."
+        else:
+            ok, msg = dispense(mid, qty, session["user_id"])
         flash(msg, "success" if ok else "error")
         return redirect(url_for("pharmacist", q=request.args.get("q", "")))
     q = request.args.get("q", "").strip()
@@ -195,12 +207,19 @@ def dispense(medicine_id, qty, user_id):
 @login_required("Warehouse Officer")
 def warehouse():
     if request.method == "POST":
-        execute("INSERT INTO Restock_Requests (Medicine_ID, Quantity, Supplier_ID, Reason, Requested_By) "
-                "VALUES (%s, %s, %s, %s, %s)",
-                (request.form["medicine_id"], request.form["quantity"],
-                 request.form.get("supplier_id") or None, request.form.get("reason", ""),
-                 session["user_id"]))
-        flash("Restock request sent to the Hospital Manager.", "success")
+        mid, qty = form_int("medicine_id"), form_int("quantity", minimum=1)
+        supplier = form_int("supplier_id") if request.form.get("supplier_id") else None
+        if mid is None or qty is None:
+            flash("Choose a medicine and type a quantity of 1 or more.", "error")
+            return redirect(url_for("warehouse"))
+        try:
+            execute("INSERT INTO Restock_Requests (Medicine_ID, Quantity, Supplier_ID, Reason, Requested_By) "
+                    "VALUES (%s, %s, %s, %s, %s)",
+                    (mid, qty, supplier, request.form.get("reason", "").strip()[:255],
+                     session["user_id"]))
+            flash("Restock request sent to the Hospital Manager.", "success")
+        except mysql.connector.Error:  # e.g. medicine or supplier does not exist
+            flash("Could not save the request: unknown medicine or supplier.", "error")
         return redirect(url_for("warehouse"))
     stock = query("SELECT * FROM v_stock_status ORDER BY FIELD(Stock_Status,"
                   "'Out of stock','Low','Forecast shortage','OK'), Medicine_Name")
@@ -223,18 +242,11 @@ def warehouse():
 @login_required("Hospital Manager")
 def manager():
     if request.method == "POST":
-        decision = request.form["decision"]
-        rid = request.form["request_id"]
-        if decision in ("Approved", "Rejected"):
-            note = request.form.get("note", "").strip()
-            if decision == "Approved":
-                order = supplier_api_order(rid)
-                note = (note + " · " if note else "") + order["message"]
-            execute("UPDATE Restock_Requests SET Status = %s, Decided_By = %s, Decided_At = NOW(), "
-                    "Manager_Note = %s WHERE Request_ID = %s AND Status = 'Pending'",
-                    (decision, session["user_id"], note[:255], rid))
-            flash(f"Request #{rid} {decision.lower()}." +
-                  (f" {order['message']}" if decision == "Approved" else ""), "success")
+        decision, rid = request.form.get("decision"), form_int("request_id")
+        if decision in ("Approved", "Rejected") and rid is not None:
+            ok, msg = decide_request(rid, decision, request.form.get("note", "").strip(),
+                                     session["user_id"])
+            flash(msg, "success" if ok else "error")
         return redirect(url_for("manager"))
     pending = query("SELECT r.*, m.Medicine_Name, m.Unit, s.Supplier_Name, u.Full_Name AS Requester, "
                     "v.Current_Stock, v.Minimum_Stock, v.Predicted_Demand "
@@ -254,7 +266,13 @@ def manager():
 @login_required("Hospital Manager", "Warehouse Officer")
 def reports():
     meds = query("SELECT Medicine_ID, Medicine_Name FROM Medicines ORDER BY Medicine_Name")
-    mid = int(request.args.get("medicine_id", meds[0]["Medicine_ID"]))
+    if not meds:
+        return render_template("reports.html", meds=[], mid=None, history=[],
+                               forecast=[], by_cat=[], shortages=[])
+    try:
+        mid = int(request.args.get("medicine_id", meds[0]["Medicine_ID"]))
+    except ValueError:
+        mid = meds[0]["Medicine_ID"]
     history = query("SELECT DATE_FORMAT(`Date`, '%Y-%m') AS Month, Quantity_Requested, Quantity_Dispensed "
                     "FROM Demand_History WHERE Medicine_ID = %s ORDER BY `Date`", (mid,))
     forecast = query("SELECT DATE_FORMAT(Forecast_Date, '%Y-%m-%d') AS Forecast_Date, Predicted_Demand, Model "
@@ -275,19 +293,51 @@ def reports():
                            forecast=forecast, by_cat=by_cat, shortages=shortages)
 
 
-def supplier_api_order(request_id):
-    """Simulated supplier API: confirms the order and delivers it (stock goes up)."""
-    req = query("SELECT r.Medicine_ID, r.Quantity, COALESCE(s.Supplier_Name, 'Default supplier') AS Supplier "
-                "FROM Restock_Requests r LEFT JOIN Suppliers s ON s.Supplier_ID = r.Supplier_ID "
-                "WHERE r.Request_ID = %s AND r.Status = 'Pending'", (request_id,), one=True)
-    if not req:
-        return {"ok": False, "message": "Request not found."}
+def supplier_api_order(supplier, quantity):
+    """Simulated supplier API: confirms an order and returns its order number."""
     order_no = f"SO-{datetime.now():%y%m%d}-{random.randint(1000, 9999)}"
-    execute("UPDATE Medicines SET Current_Stock = Current_Stock + %s, Last_Updated = CURDATE() "
-            "WHERE Medicine_ID = %s", (req["Quantity"], req["Medicine_ID"]))
     return {"ok": True, "order_no": order_no,
-            "message": f"Supplier order {order_no} confirmed by {req['Supplier']}; "
-                       f"{req['Quantity']} units delivered to stock."}
+            "message": f"Supplier order {order_no} confirmed by {supplier}; "
+                       f"{quantity} units delivered to stock."}
+
+
+def decide_request(request_id, decision, note, user_id):
+    """Approve or reject a pending request in ONE transaction.
+
+    The request row is locked first, so two clicks (or two managers) cannot both
+    approve it and add the delivered units to stock twice."""
+    conn = get_conn()
+    try:
+        conn.start_transaction()
+        cur = conn.cursor(dictionary=True)
+        cur.execute("SELECT Medicine_ID, Quantity, Supplier_ID FROM Restock_Requests "
+                    "WHERE Request_ID = %s AND Status = 'Pending' FOR UPDATE", (request_id,))
+        req = cur.fetchone()
+        if not req:
+            conn.rollback()
+            return False, f"Request #{request_id} was already decided or does not exist."
+        msg = f"Request #{request_id} {decision.lower()}."
+        if decision == "Approved":
+            cur.execute("SELECT Supplier_Name FROM Suppliers WHERE Supplier_ID = %s",
+                        (req["Supplier_ID"],))
+            sup = cur.fetchone()
+            order = supplier_api_order(sup["Supplier_Name"] if sup else "Default supplier",
+                                       req["Quantity"])
+            cur.execute("UPDATE Medicines SET Current_Stock = Current_Stock + %s, "
+                        "Last_Updated = CURDATE() WHERE Medicine_ID = %s",
+                        (req["Quantity"], req["Medicine_ID"]))
+            note = (note + " · " if note else "") + order["message"]
+            msg += f" {order['message']}"
+        cur.execute("UPDATE Restock_Requests SET Status = %s, Decided_By = %s, Decided_At = NOW(), "
+                    "Manager_Note = %s WHERE Request_ID = %s",
+                    (decision, user_id, note[:255], request_id))
+        conn.commit()
+        return True, msg
+    except mysql.connector.Error as e:
+        conn.rollback()
+        return False, f"Error: {e}"
+    finally:
+        conn.close()
 
 
 # ---------------- Alerts (all roles) ----------------
