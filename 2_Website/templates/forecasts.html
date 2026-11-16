@@ -4,7 +4,7 @@
 <div class="report-head">
   <div>
     <h1>AI demand forecast</h1>
-    <p class="sub">XGBoost trained on monthly demand history, compared with baseline models, forecasting the next 3 months.</p>
+    <p class="sub">Deep models (CNN, LSTM, CNN-LSTM) and XGBoost trained on monthly demand history, compared with baseline models. The most accurate one forecasts the next 3 months.</p>
   </div>
   <form method="post" onsubmit="this.querySelector('button').textContent='Training…';">
     <button class="btn dark">Run AI forecast</button>
@@ -37,6 +37,11 @@
       {{ run.saved }} forecasts saved to the database</p>
   </div>
 </div>
+{% if not run.deep_models %}
+<div class="card" style="margin-bottom:20px">
+  <p class="muted">The deep models (CNN, LSTM, CNN-LSTM) are not in this comparison yet. Restart the site with <b>run.bat</b> so it installs PyTorch, then click <b>Run AI forecast</b> again.</p>
+</div>
+{% endif %}
 {% else %}
 <div class="card" style="margin-bottom:20px">
   <p>The AI model hasn't been run yet. Click <b>Run AI forecast</b> to train it — the alerts and the warehouse dashboard will then use its forecasts.</p>
@@ -60,4 +65,32 @@
     {% endfor %}
   </table>
 </div>
+
+{% if bench %}
+<div class="card" style="margin-top:20px">
+  <h2>Benchmark on a larger real dataset</h2>
+  <p class="muted">{{ bench.dataset }} · {{ bench.groups }} drug groups · {{ bench.weekly.period }}.
+    Rolling-origin validation: each model is retrained at every fold and tested on the periods that follow it.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(420px,1fr))">
+    {% for key in ['weekly', 'monthly'] %}{% set b = bench[key] %}
+    <div>
+      <h3 style="margin:14px 0 8px">{{ key|capitalize }} · {{ b.folds }} folds · {{ b.horizon }} {{ b.unit }}s ahead</h3>
+      <table class="metrics">
+        <tr><th>Model</th><th class="num">MAE</th><th class="num">RMSE</th><th class="num">WAPE</th><th class="num">Under-forecast</th></tr>
+        {% for name, m in b.metrics.items() %}
+        <tr>
+          <td class="{{ 'best' if name == b.best }}">{{ name }}{% if name == b.best %} ✓ best{% endif %}</td>
+          <td class="num {{ 'best' if name == b.best }}">{{ m.MAE }}</td>
+          <td class="num {{ 'best' if name == b.best }}">{{ m.RMSE }}</td>
+          <td class="num {{ 'best' if name == b.best }}">{{ m.WAPE }}%</td>
+          <td class="num {{ 'best' if name == b.best }}">{{ "%.1f"|format(m.under_pct) }}%</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="muted" style="margin-top:12px">Under-forecast = share of forecasts below the real demand (the risky side for a hospital). Deep-model results are the average of {{ bench.seeds }} training runs. Benchmark run at {{ bench.ran_at }}.</p>
+</div>
+{% endif %}
 {% endblock %}

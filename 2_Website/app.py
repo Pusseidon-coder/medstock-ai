@@ -329,7 +329,8 @@ def forecasts():
             if k not in months:
                 months.append(k)
     months.sort(key=lambda k: datetime.strptime(k, "%b %Y"))
-    return render_template("forecasts.html", run=run, table=list(table.values()), months=months)
+    return render_template("forecasts.html", run=run, table=list(table.values()), months=months,
+                           bench=ai_forecast.benchmark())
 
 
 # ---------------- Full report (printable / PDF) + CSV export ----------------

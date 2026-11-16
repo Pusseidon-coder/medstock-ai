@@ -32,3 +32,9 @@ AI-powered medical supply monitoring system — BSc capstone, Department of Info
 
 ## Stack
 MySQL 8 · Python / Flask · mysql-connector-python · XGBoost · Chart.js · HTML/CSS
+
+## Deep models (CNN, LSTM, CNN-LSTM)
+- `2_Website/deep_models.py`: the three networks (PyTorch, CPU). The AI Forecast page compares them with XGBoost and the baselines in the same backtest and uses the most accurate model.
+- `4_AI_Model/benchmark_deep.py`: compares all models on a larger real dataset (`data/pharma_sales/`) with rolling-origin validation. Run it with `python 4_AI_Model/benchmark_deep.py` (about 10 minutes).
+- Results and how to read them: `docs/DEEP_MODELS_RESULTS.md`.
+- `run.bat` installs PyTorch on the first start after this update (a large download, it can take several minutes).

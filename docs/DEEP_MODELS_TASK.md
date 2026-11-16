@@ -1,5 +1,7 @@
 # Task: upgrade the forecasting model beyond XGBoost
 
+> Status: done on 16 Nov 2026. Results are in `docs/DEEP_MODELS_RESULTS.md`.
+
 ## Why
 After the mid-exam (late Oct 2026) the supervisor, Dr. Hamid, was not satisfied with XGBoost.
 He asked for stronger, deeper models, and named CNN as an example. This task adds deep-learning

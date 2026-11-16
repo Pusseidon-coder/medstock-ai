@@ -245,6 +245,24 @@ def t21():
     assert n == 60, n
 
 
+@case("T24", "Deep models (CNN, LSTM, CNN-LSTM) take part in the same backtest", "AI model")
+def t24():
+    m = SUMMARY["metrics"]
+    for name in ("CNN", "LSTM", "CNN-LSTM"):
+        assert name in m and 0 < m[name]["WAPE"] < 100, name
+    assert SUMMARY["best"] == min(m, key=lambda k: m[k]["WAPE"])
+    return ", ".join(f"{k} {m[k]['WAPE']}%" for k in ("CNN", "LSTM", "CNN-LSTM")) + f"; best={SUMMARY['best']}"
+
+
+@case("T25", "Benchmark on the larger dataset is shown on the AI Forecast page", "AI model")
+def t25():
+    b = ai_forecast.benchmark()
+    assert b and set(b["weekly"]["metrics"]) >= {"Naive", "XGBoost", "CNN", "LSTM", "CNN-LSTM"}
+    r = client("manager").get("/forecasts")
+    assert b"Benchmark on a larger real dataset" in r.data
+    return f"weekly best={b['weekly']['best']}, monthly best={b['monthly']['best']}"
+
+
 # ---------------- Reports ----------------
 @case("T22", "Full report and CSV export are generated", "Functional")
 def t22():

@@ -22,12 +22,12 @@ SQL scripts in `1_Database` run in order 01 → 02 → 03; 01 DROPS the database
 ## Website
 Roles: Pharmacist (search + dispense, transactional with FOR UPDATE), Warehouse Officer (dashboard, alerts, restock requests),
 Hospital Manager (approve/reject), Reports (Chart.js). Demo logins pharmacist/warehouse/manager, password 1234.
-Alerts page (all roles, nav badge), AI Forecast page (Run button → `2_Website/ai_forecast.py`: pooled XGBoost on growth features vs Naive / Moving Average, backtest last 3 months, MAE/RMSE/WAPE, saves 3-month forecasts; metrics in model_metrics.json),
+Alerts page (all roles, nav badge), AI Forecast page (Run button → `2_Website/ai_forecast.py`: pooled XGBoost on growth features and CNN / LSTM / CNN-LSTM vs Naive / Moving Average, backtest last 3 months, MAE/RMSE/WAPE, saves 3-month forecasts; metrics in model_metrics.json),
 Full report (/report, print to PDF) + CSV export (/export/stock.csv). Manager approval calls a simulated supplier API that adds the units to stock.
 API for the AI model: GET /api/stock, GET /api/demand/<id>, POST /api/forecasts.
 
 ## Next steps in the plan
-NOW: supervisor asked (after mid-exam) for deeper models than XGBoost, e.g. CNN. Full brief: `docs/DEEP_MODELS_TASK.md`.
+DONE 16 Nov: deep models (CNN, LSTM, CNN-LSTM in `2_Website/deep_models.py`, PyTorch CPU) after the supervisor asked for deeper models than XGBoost. They run in the same site backtest as XGBoost, and `4_AI_Model/benchmark_deep.py` compares all models on the Kaggle pharma sales data in `data/pharma_sales/` (results in `docs/DEEP_MODELS_RESULTS.md`, shown on /forecasts from `2_Website/benchmark_results.json`). New model names must also be added to `AI_MODELS` and to the list in `04_ai_forecast_view.sql`.
 W4: Kaggle data prep + baseline models (Seasonal Naive, SARIMA), rolling-origin CV, MAE/RMSE/WAPE.
 W5: DONE 24 Oct (XGBoost in ai_forecast.py, alerts).
 W7: simulated supplier API on manager approval; reorder point + stock-out risk.
