@@ -27,6 +27,7 @@ Full report (/report, print to PDF) + CSV export (/export/stock.csv). Manager ap
 API for the AI model: GET /api/stock, GET /api/demand/<id>, POST /api/forecasts.
 
 ## Next steps in the plan
+NOW: supervisor asked (after mid-exam) for deeper models than XGBoost, e.g. CNN. Full brief: `docs/DEEP_MODELS_TASK.md`.
 W4: Kaggle data prep + baseline models (Seasonal Naive, SARIMA), rolling-origin CV, MAE/RMSE/WAPE.
 W5: DONE 24 Oct (XGBoost in ai_forecast.py, alerts).
 W7: simulated supplier API on manager approval; reorder point + stock-out risk.
