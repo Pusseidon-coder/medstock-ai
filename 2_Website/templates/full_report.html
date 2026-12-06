@@ -68,7 +68,7 @@
 
 <section class="grid g2">
   <div class="card">
-    <h2>5. Top-demand medicines (2025)</h2>
+    <h2>5. Top-demand medicines (all history)</h2>
     <table>
       <tr><th>Medicine</th><th>Category</th><th class="num">Units requested</th></tr>
       {% for t in top %}<tr><td>{{ t.Medicine_Name }}</td><td>{{ t.Category }}</td><td class="num">{{ t.Demand }}</td></tr>{% endfor %}
