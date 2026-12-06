@@ -37,7 +37,7 @@ Naive 20.93% · Moving Average 21.35% · XGBoost 23.95%
 4. Open http://localhost:5000 — demo logins `pharmacist` / `warehouse` / `manager`, password `1234`.
 
 Tests: `2_Website/run_tests.bat` (system tests, resets the database) and
-`2_Website\.venv\Scripts\python -m unittest tests.test_models tests.test_app_logic tests.test_load_kaggle` (no MySQL needed).
+`2_Website\.venv\Scripts\python -m unittest tests.test_app_logic tests.test_load_kaggle` (no MySQL needed).
 
 ## Stack
 MySQL 8 · Python / Flask · mysql-connector-python · XGBoost · Chart.js · HTML/CSS
