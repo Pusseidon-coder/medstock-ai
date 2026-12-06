@@ -6,7 +6,7 @@
       "category": "Authentication",
       "passed": true,
       "detail": "3/3 roles",
-      "ms": 225.7
+      "ms": 566.1
     },
     {
       "id": "T02",
@@ -14,7 +14,7 @@
       "category": "Authentication",
       "passed": true,
       "detail": "",
-      "ms": 74.2
+      "ms": 181.5
     },
     {
       "id": "T03",
@@ -22,7 +22,7 @@
       "category": "Access control",
       "passed": true,
       "detail": "7/7 pages",
-      "ms": 1.8
+      "ms": 2.6
     },
     {
       "id": "T04",
@@ -30,7 +30,7 @@
       "category": "Access control",
       "passed": true,
       "detail": "9/9 forbidden requests blocked",
-      "ms": 214.9
+      "ms": 529.9
     },
     {
       "id": "T05",
@@ -38,7 +38,7 @@
       "category": "Security",
       "passed": true,
       "detail": "3 payloads rejected",
-      "ms": 8.7
+      "ms": 147.0
     },
     {
       "id": "T06",
@@ -46,7 +46,7 @@
       "category": "Security",
       "passed": true,
       "detail": "scrypt:32768:8:1",
-      "ms": 1.0
+      "ms": 45.2
     },
     {
       "id": "T07",
@@ -54,7 +54,7 @@
       "category": "Security",
       "passed": true,
       "detail": "",
-      "ms": 151.9
+      "ms": 596.2
     },
     {
       "id": "T08",
@@ -69,8 +69,8 @@
       "name": "Dispensing reduces stock and logs the transaction",
       "category": "Functional",
       "passed": true,
-      "detail": "3000 -> 2900",
-      "ms": 76.2
+      "detail": "438 -> 338",
+      "ms": 461.0
     },
     {
       "id": "T10",
@@ -78,7 +78,7 @@
       "category": "Validation",
       "passed": true,
       "detail": "",
-      "ms": 78.3
+      "ms": 480.6
     },
     {
       "id": "T11",
@@ -86,7 +86,7 @@
       "category": "Validation",
       "passed": true,
       "detail": "",
-      "ms": 146.7
+      "ms": 820.5
     },
     {
       "id": "T12",
@@ -94,7 +94,7 @@
       "category": "Reliability",
       "passed": true,
       "detail": "5 parallel requests of 30 on stock 100: 3 succeeded, 2 refused, final stock 10",
-      "ms": 9.2
+      "ms": 680.2
     },
     {
       "id": "T13",
@@ -102,7 +102,7 @@
       "category": "Functional",
       "passed": true,
       "detail": "",
-      "ms": 164.9
+      "ms": 864.9
     },
     {
       "id": "T14",
@@ -110,15 +110,15 @@
       "category": "Functional",
       "passed": true,
       "detail": "",
-      "ms": 85.5
+      "ms": 301.8
     },
     {
       "id": "T15",
       "name": "Manager approval calls the supplier API and adds stock",
       "category": "Functional",
       "passed": true,
-      "detail": "stock 50 -> 450",
-      "ms": 83.9
+      "detail": "stock 239 -> 639",
+      "ms": 399.1
     },
     {
       "id": "T16",
@@ -126,7 +126,7 @@
       "category": "Validation",
       "passed": true,
       "detail": "",
-      "ms": 82.3
+      "ms": 376.1
     },
     {
       "id": "T17",
@@ -134,22 +134,22 @@
       "category": "Functional",
       "passed": true,
       "detail": "",
-      "ms": 162.9
+      "ms": 692.1
     },
     {
       "id": "T18",
-      "name": "AI model trains, backtests and saves 60 forecasts",
+      "name": "AI model trains, backtests and saves 3 forecasts per medicine",
       "category": "AI model",
       "passed": true,
-      "detail": "best=XGBoost",
-      "ms": 1832.5
+      "detail": "best=CNN, 24 forecasts",
+      "ms": 12316.8
     },
     {
       "id": "T19",
-      "name": "XGBoost beats both baselines on WAPE",
+      "name": "The selected model is a learned model that beats both baselines on WAPE",
       "category": "AI model",
       "passed": true,
-      "detail": "XGBoost 2.93% vs Naive 5.32% vs MA 5.5%",
+      "detail": "CNN 18.89% vs Naive 20.93% vs MA 21.35%",
       "ms": 0.0
     },
     {
@@ -158,7 +158,7 @@
       "category": "AI model",
       "passed": true,
       "detail": "",
-      "ms": 2.3
+      "ms": 130.8
     },
     {
       "id": "T21",
@@ -166,30 +166,30 @@
       "category": "AI model",
       "passed": true,
       "detail": "",
-      "ms": 653.0
+      "ms": 11560.0
     },
     {
       "id": "T22",
       "name": "Full report and CSV export are generated",
       "category": "Functional",
       "passed": true,
-      "detail": "report + CSV (20 rows)",
-      "ms": 92.1
+      "detail": "report + CSV (8 rows)",
+      "ms": 600.5
     },
     {
       "id": "T23",
       "name": "Page response time (20 requests per page, local)",
       "category": "Performance",
       "passed": true,
-      "detail": "slowest page 8.4 ms",
-      "ms": 1743.8
+      "detail": "slowest page 318.3 ms",
+      "ms": 40060.0
     },
     {
       "id": "T24",
       "name": "Deep models (CNN, LSTM, CNN-LSTM) take part in the same backtest",
       "category": "AI model",
       "passed": true,
-      "detail": "CNN 3.89%, LSTM 4.68%, CNN-LSTM 4.96%; best=XGBoost",
+      "detail": "CNN 18.89%, LSTM 19.27%, CNN-LSTM 19.93%; best=CNN",
       "ms": 0.0
     },
     {
@@ -197,61 +197,69 @@
       "name": "Benchmark on the larger dataset is shown on the AI Forecast page",
       "category": "AI model",
       "passed": true,
-      "detail": "weekly best=CNN-LSTM, monthly best=CNN",
-      "ms": 77.8
+      "detail": "weekly best=CNN, monthly best=CNN",
+      "ms": 306.3
+    },
+    {
+      "id": "T26",
+      "name": "Kaggle data is loaded into the site database (8 groups x 69 months)",
+      "category": "Data",
+      "passed": true,
+      "detail": "69 months, Jan 2021 - Sep 2026",
+      "ms": 224.3
     }
   ],
   "performance_ms": {
-    "/manager": 4.2,
-    "/alerts": 4.1,
-    "/forecasts": 4.7,
-    "/reports": 8.2,
-    "/report": 8.4,
-    "/warehouse": 5.4,
-    "/pharmacist": 4.7,
-    "AI training run": 701.9
+    "/manager": 177.1,
+    "/alerts": 153.9,
+    "/forecasts": 97.1,
+    "/reports": 291.5,
+    "/report": 318.3,
+    "/warehouse": 217.2,
+    "/pharmacist": 162.8,
+    "AI training run": 11151.4
   },
   "model": {
-    "ran_at": "2026-11-16 21:29",
-    "best": "XGBoost",
+    "ran_at": "2026-12-06 14:38",
+    "best": "CNN",
     "metrics": {
       "Naive": {
-        "MAE": 26.3,
-        "RMSE": 31.0,
-        "WAPE": 5.32
+        "MAE": 41.5,
+        "RMSE": 83.8,
+        "WAPE": 20.93
       },
       "Moving Average": {
-        "MAE": 27.2,
-        "RMSE": 38.1,
-        "WAPE": 5.5
+        "MAE": 42.3,
+        "RMSE": 84.8,
+        "WAPE": 21.35
       },
       "XGBoost": {
-        "MAE": 14.5,
-        "RMSE": 22.0,
-        "WAPE": 2.93
+        "MAE": 47.5,
+        "RMSE": 81.5,
+        "WAPE": 23.95
       },
       "CNN": {
-        "MAE": 19.2,
-        "RMSE": 28.2,
-        "WAPE": 3.89
+        "MAE": 37.4,
+        "RMSE": 68.7,
+        "WAPE": 18.89
       },
       "LSTM": {
-        "MAE": 23.1,
-        "RMSE": 30.5,
-        "WAPE": 4.68
+        "MAE": 38.2,
+        "RMSE": 69.0,
+        "WAPE": 19.27
       },
       "CNN-LSTM": {
-        "MAE": 24.5,
-        "RMSE": 30.5,
-        "WAPE": 4.96
+        "MAE": 39.5,
+        "RMSE": 68.4,
+        "WAPE": 19.93
       }
     },
-    "train_months": 9,
+    "train_months": 66,
     "test_months": 3,
-    "medicines": 20,
+    "medicines": 8,
     "horizon": 3,
-    "period": "Jan 2025 \u2013 Dec 2025",
-    "saved": 60,
+    "period": "Jan 2021 \u2013 Sep 2026",
+    "saved": 24,
     "deep_models": true
   }
 }

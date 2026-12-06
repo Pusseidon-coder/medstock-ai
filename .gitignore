@@ -8,3 +8,11 @@ venv/
 _ms_latest.tgz
 model_metrics.json
 apply_passwords.*
+
+# Local-only files on the team laptop (kept out of git)
+*.docx
+*.pptx
+MedStock_AI_Project2_Final_Report.pdf
+_old_versions/
+ziXkOJOX
+my-marketplace/

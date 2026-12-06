@@ -2,7 +2,8 @@
 cd /d %~dp0
 title MedStock AI - Reset database
 echo.
-echo   This restores the ORIGINAL data (deletes stock changes, dispensing and requests).
+echo   This rebuilds the database with the Kaggle pharma sales data (8 drug groups)
+echo   and trains the AI models. Stock changes, dispensing and requests are deleted.
 echo   Close the website window first.
 echo.
 set /p OK=Type Y and press Enter to continue:
