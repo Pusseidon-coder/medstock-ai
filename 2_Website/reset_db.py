@@ -1,4 +1,5 @@
-"""Rebuild the medstock_ai database from 1_Database/01, 02, 03 (same as running them in Workbench).
+"""Rebuild the medstock_ai database from 1_Database/01, 02, 03 (same as running them in Workbench),
+then load the Kaggle pharma sales data (load_kaggle.py) and train the forecasting models.
 WARNING: deletes all current data (stock changes, dispensing, requests) and restores the original data.
 Run with reset_db.bat."""
 import os
@@ -62,6 +63,18 @@ def main():
     metrics = os.path.join(HERE, "model_metrics.json")
     if os.path.exists(metrics):
         os.remove(metrics)
+
+    import load_kaggle
+    conn = mysql.connector.connect(**dict(db, database=config.DB_CONFIG["database"]))
+    try:
+        print("  ...  loading Kaggle data and training the models (about 15 seconds)")
+        r = load_kaggle.load(conn)
+    finally:
+        conn.close()
+    ai = r["ai"]
+    print(f"  OK  Kaggle data: {r['medicines']} drug groups, {r['history']} monthly records")
+    print(f"  OK  AI model: best = {ai['best']} (WAPE {ai['metrics'][ai['best']]['WAPE']}%), "
+          f"{ai['saved']} forecasts saved")
     print("\nDatabase restored to the original data.")
 
 
