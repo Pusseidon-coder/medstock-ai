@@ -77,6 +77,26 @@ identical numbers. Training all six models takes about 5–6 seconds.
 | LSTM | 23.1 | 30.5 | 4.68% |
 | CNN-LSTM | 24.5 | 30.5 | 4.96% |
 
+## Results: the site after loading the Kaggle data (8 groups, 69 months, test = last 3 months)
+Since 6 Dec 2026 the site's database holds the Kaggle monthly data (`2_Website/load_kaggle.py`).
+Same code as the "Run AI forecast" button, run on the laptop: training all six models takes about
+12–13 seconds, and the site selects CNN automatically because it has the lowest WAPE.
+| Model | MAE | RMSE | WAPE |
+|---|---|---|---|
+| **CNN** | **37.4** | **68.7** | **18.89%** |
+| LSTM | 38.2 | 69.0 | 19.27% |
+| CNN-LSTM | 39.5 | 68.4 | 19.93% |
+| Naive | 41.5 | 83.8 | 20.93% |
+| Moving Average | 42.3 | 84.8 | 21.35% |
+| XGBoost | 47.5 | 81.5 | 23.95% |
+
+This is one test split (the last 3 months), so it is weaker evidence than the rolling-origin
+benchmark above; the two agree that the deep models beat XGBoost on this data.
+Data preparation for the site: the partial Oct 2019 month is dropped, Jan 2017 is filled, values are
+rounded to whole units, dates are moved forward 7 years (a whole number of years, so each sale keeps
+its real calendar month), and stock levels are set by a rule (minimum = mean demand of the last 3
+months, current = 2 × minimum) because the source has no stock data.
+
 ## What the results say
 1. On the larger real dataset all three deep models are more accurate than XGBoost, weekly and
    monthly. The best one (CNN in both) lowers WAPE from 24.61% to 22.69% (weekly) and from 19.91% to
@@ -86,9 +106,9 @@ identical numbers. Training all six models takes about 5–6 seconds.
    difference between them is about the size of the seed-to-seed variation (0.1–1.3 WAPE points).
    Which deep model comes first can change between runs and machines (the 16 Nov run had CNN-LSTM
    first on weekly data), so the thesis should not claim one of the three is clearly the best.
-3. On the system's own 240 records XGBoost stays the best. The deep models have too few examples
-   there (60 training windows). The website therefore keeps choosing the model with the lowest
-   WAPE automatically, and today that is XGBoost.
+3. On the original 240 demo records XGBoost was the best, because the deep models had too few
+   examples there (60 training windows). The website always chooses the model with the lowest
+   WAPE; after the Kaggle data was loaded into the site, that is CNN.
 4. The deep models forecast slightly low (bias −2.5% to −6.8%, and 51–56% of their forecasts are
    below real demand, against 45–49% for XGBoost). For a hospital, forecasting low is the risky
    side, so a safety margin on the suggested order is still needed.

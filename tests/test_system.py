@@ -1,6 +1,6 @@
 """MedStock AI - system test suite (verification & validation).
 
-Rebuilds the database from 1_Database (01-03), then runs functional, security,
+Rebuilds the database from 1_Database (01-03) plus the Kaggle data (load_kaggle.py), then runs functional, security,
 AI and performance tests against the Flask app with a real MySQL connection.
 Usage:  set MYSQL_PASSWORD, then  python tests/test_system.py
 WARNING: resets the medstock_ai database.
@@ -49,6 +49,10 @@ def client(user=None, pw="1234"):
 
 def stock(mid):
     return A.query("SELECT Current_Stock FROM Medicines WHERE Medicine_ID = %s", (mid,), one=True)["Current_Stock"]
+
+
+def n_medicines():
+    return A.query("SELECT COUNT(*) n FROM Medicines", one=True)["n"]
 
 
 # ---------------- Authentication & access control ----------------
@@ -151,24 +155,27 @@ def t11():
 
 @case("T12", "Concurrent dispensing never oversells (row lock)", "Reliability")
 def t12():
-    A.execute("UPDATE Medicines SET Current_Stock = 100 WHERE Medicine_ID = 9")
+    original = stock(8)
+    A.execute("UPDATE Medicines SET Current_Stock = 100 WHERE Medicine_ID = 8")
     uid = A.query("SELECT User_ID FROM Users WHERE Username='pharmacist'", one=True)["User_ID"]
     results = []
-    threads = [threading.Thread(target=lambda: results.append(A.dispense(9, 30, uid)[0])) for _ in range(5)]
+    threads = [threading.Thread(target=lambda: results.append(A.dispense(8, 30, uid)[0])) for _ in range(5)]
     [t.start() for t in threads]
     [t.join() for t in threads]
     ok = sum(results)
-    assert ok == 3 and stock(9) == 10, f"ok={ok}, stock={stock(9)}"
-    A.execute("UPDATE Medicines SET Current_Stock = 500 WHERE Medicine_ID = 9")
+    assert ok == 3 and stock(8) == 10, f"ok={ok}, stock={stock(8)}"
+    A.execute("UPDATE Medicines SET Current_Stock = %s WHERE Medicine_ID = 8", (original,))
     return "5 parallel requests of 30 on stock 100: 3 succeeded, 2 refused, final stock 10"
 
 
 @case("T13", "Low-stock alert appears after dispensing below minimum", "Functional")
 def t13():
-    r = client("pharmacist").post("/pharmacist", data={"medicine_id": 5, "quantity": 300}, follow_redirects=True)
+    med = A.query("SELECT Medicine_Name, Current_Stock, Minimum_Stock FROM Medicines WHERE Medicine_ID = 5", one=True)
+    qty = med["Current_Stock"] - med["Minimum_Stock"]          # leaves stock exactly at the minimum
+    r = client("pharmacist").post("/pharmacist", data={"medicine_id": 5, "quantity": qty}, follow_redirects=True)
     assert b"Alert: Low" in r.data
     names = [a["Medicine_Name"] for a in A.get_alerts()]
-    assert "Insulin Glargine" in names
+    assert med["Medicine_Name"] in names
     assert b'class="badge"' in client("warehouse").get("/alerts").data
 
 
@@ -212,23 +219,25 @@ def t17():
 SUMMARY = {}
 
 
-@case("T18", "AI model trains, backtests and saves 60 forecasts", "AI model")
+@case("T18", "AI model trains, backtests and saves 3 forecasts per medicine", "AI model")
 def t18():
     r = client("manager").post("/forecasts", follow_redirects=True)
     assert b"AI model trained" in r.data
     s = ai_forecast.last_run()
     SUMMARY.update(s)
-    assert s["saved"] == 60 and s["medicines"] == 20
+    n_med = n_medicines()
+    assert s["medicines"] == n_med and s["saved"] == n_med * ai_forecast.HORIZON, s
     n = A.query("SELECT COUNT(*) n FROM Forecasts WHERE Model=%s", (s["best"],), one=True)["n"]
-    assert n == 60
-    return f"best={s['best']}"
+    assert n == s["saved"]
+    return f"best={s['best']}, {s['saved']} forecasts"
 
 
-@case("T19", "XGBoost beats both baselines on WAPE", "AI model")
+@case("T19", "The selected model is a learned model that beats both baselines on WAPE", "AI model")
 def t19():
-    m = SUMMARY["metrics"]
-    assert m["XGBoost"]["WAPE"] < m["Naive"]["WAPE"] and m["XGBoost"]["WAPE"] < m["Moving Average"]["WAPE"]
-    return f"XGBoost {m['XGBoost']['WAPE']}% vs Naive {m['Naive']['WAPE']}% vs MA {m['Moving Average']['WAPE']}%"
+    m, best = SUMMARY["metrics"], SUMMARY["best"]
+    assert best not in ("Naive", "Moving Average"), f"a baseline won: {best}"
+    assert m[best]["WAPE"] < m["Naive"]["WAPE"] and m[best]["WAPE"] < m["Moving Average"]["WAPE"]
+    return f"{best} {m[best]['WAPE']}% vs Naive {m['Naive']['WAPE']}% vs MA {m['Moving Average']['WAPE']}%"
 
 
 @case("T20", "Forecasts are non-negative integers and the stock view uses them", "AI model")
@@ -242,7 +251,7 @@ def t20():
 def t21():
     client("manager").post("/forecasts")
     n = A.query("SELECT COUNT(*) n FROM Forecasts WHERE Model=%s", (SUMMARY["best"],), one=True)["n"]
-    assert n == 60, n
+    assert n == SUMMARY["saved"], n
 
 
 @case("T24", "Deep models (CNN, LSTM, CNN-LSTM) take part in the same backtest", "AI model")
@@ -263,6 +272,23 @@ def t25():
     return f"weekly best={b['weekly']['best']}, monthly best={b['monthly']['best']}"
 
 
+@case("T26", "Kaggle data is loaded into the site database (8 groups x 69 months)", "Data")
+def t26():
+    import load_kaggle
+    months, series = load_kaggle.read_monthly()
+    assert n_medicines() == len(series) == 8
+    rows = A.query("SELECT Medicine_ID, COUNT(*) n, MIN(`Date`) first, MAX(`Date`) last "
+                   "FROM Demand_History GROUP BY Medicine_ID")
+    assert len(rows) == 8 and all(r["n"] == len(months) for r in rows), rows
+    assert all(r["first"] == months[0] and r["last"] == months[-1] for r in rows)
+    n02be = A.query("SELECT m.Medicine_ID FROM Medicines m WHERE m.Medicine_Name LIKE %s",
+                    ("N02BE%",), one=True)["Medicine_ID"]
+    first = A.query("SELECT Quantity_Requested q FROM Demand_History WHERE Medicine_ID = %s "
+                    "ORDER BY `Date` LIMIT 1", (n02be,), one=True)["q"]
+    assert first == series["N02BE"][0], (first, series["N02BE"][0])
+    return f"{len(months)} months, {months[0]:%b %Y} - {months[-1]:%b %Y}"
+
+
 # ---------------- Reports ----------------
 @case("T22", "Full report and CSV export are generated", "Functional")
 def t22():
@@ -270,8 +296,9 @@ def t22():
     html = c.get("/report").data
     assert b"Inventory report" in html and b"AI forecasting model" in html
     csv = c.get("/export/stock.csv").data.decode("utf-8-sig").splitlines()
-    assert csv[0].startswith("Medicine_ID,Medicine_Name") and len(csv) == 21
-    return "report + CSV (20 rows)"
+    n = n_medicines()
+    assert csv[0].startswith("Medicine_ID,Medicine_Name") and len(csv) == n + 1
+    return f"report + CSV ({n} rows)"
 
 
 # ---------------- Performance ----------------
