@@ -20,7 +20,7 @@ SQL scripts in `1_Database` run in order 01 → 02 → 03; 01 DROPS the database
 `04_ai_forecast_view.sql` redefines v_stock_status to prefer AI forecasts; app.py applies it automatically on start.
 Site data (since 6 Dec 2026): `2_Website/load_kaggle.py` replaces the 20 demo medicines from 01 with the 8 Kaggle ATC drug
 groups (data/pharma_sales/salesmonthly.csv, 69 months, dates shifted +84 months so history is Jan 2021 – Sep 2026,
-stock set by rule: minimum = mean of last 3 months, current = 2 × minimum). `reset_db.py` runs 01–03 then this loader
+stock set by rule: minimum = mean of last 3 months, current = 2.5 × minimum). `reset_db.py` runs 01–03 then this loader
 and trains the models. Medicine IDs are 1–8; tests rely on that.
 
 ## Website

@@ -17,7 +17,7 @@ AI-powered medical supply monitoring system — BSc capstone, Department of Info
 
 **Data in the site:** Kaggle "Pharma sales data" (M. Zdravković, CC BY-NC 4.0): 8 ATC drug groups × 69 months
 of real pharmacy sales, loaded by `2_Website/load_kaggle.py`. Dates are shifted 7 years (history Jan 2021 – Sep 2026);
-stock levels are set by a rule (minimum = mean of the last 3 months, current = 2 × minimum). See the script for details.
+stock levels are set by a rule (minimum = mean of the last 3 months, current = 2.5 × minimum). See the script for details.
 
 **Model results in the site (backtest, last 3 months):** CNN WAPE **18.89%** (selected) · LSTM 19.27% · CNN-LSTM 19.93% ·
 Naive 20.93% · Moving Average 21.35% · XGBoost 23.95%

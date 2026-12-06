@@ -105,7 +105,8 @@ class TestBuild(unittest.TestCase):
         months = [date(2026, m, 1) for m in range(1, 5)]
         meds, hist = lk.build(months, {"R06": [10, 20, 30, 40]})
         self.assertEqual(meds[0][4], 30)                           # minimum = mean of last 3 months
-        self.assertEqual(meds[0][5], 60)                           # current = 2 x minimum
+        self.assertEqual(meds[0][5], 75)                           # current = 2.5 x minimum
+        self.assertIsInstance(meds[0][5], int)
         self.assertEqual(meds[0][6], date(2026, 4, 1))
         self.assertEqual(len(hist), 4)
         self.assertTrue(all(h[3] == h[4] for h in hist))          # dispensed = requested

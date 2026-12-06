@@ -95,7 +95,9 @@ benchmark above; the two agree that the deep models beat XGBoost on this data.
 Data preparation for the site: the partial Oct 2019 month is dropped, Jan 2017 is filled, values are
 rounded to whole units, dates are moved forward 7 years (a whole number of years, so each sale keeps
 its real calendar month), and stock levels are set by a rule (minimum = mean demand of the last 3
-months, current = 2 × minimum) because the source has no stock data.
+months, current = 2.5 × minimum) because the source has no stock data. With 2 × minimum all 8 groups
+were flagged "Forecast shortage", because the last 3 months are summer and CNN forecasts the autumn
+rise in demand; 2.5 × gives a realistic mix (2 of 8 flagged with the 6 Dec forecasts).
 
 ## What the results say
 1. On the larger real dataset all three deep models are more accurate than XGBoost, weekly and

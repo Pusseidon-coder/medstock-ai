@@ -12,7 +12,7 @@ What it does to the data (all of it is written up in docs/DEEP_MODELS_RESULTS.md
   - Dates are moved forward by SHIFT_MONTHS so the history ends in 2026. The shift is a whole number
     of years, so every sale stays in its real calendar month (seasonality is kept).
   - The source has no stock levels. They are set by a stated rule, not real hospital stock:
-    Minimum_Stock = mean demand of the last 3 months, Current_Stock = 2 x Minimum_Stock.
+    Minimum_Stock = mean demand of the last 3 months, Current_Stock = 2.5 x Minimum_Stock.
 
 Used by reset_db.py (which rebuilds the database and then calls load()).
 """
@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CSV_PATH = os.path.join(HERE, "..", "data", "pharma_sales", "salesmonthly.csv")
 SHIFT_MONTHS = 84          # 7 years: Jan 2014 - Sep 2019  ->  Jan 2021 - Sep 2026
 STOCK_MONTHS = 3           # months of demand averaged for the minimum stock
-STOCK_COVER = 2            # current stock = this many times the minimum
+STOCK_COVER = 2.5          # current stock = this many times the minimum
 
 # ATC code -> (name shown in the site, category)
 GROUPS = {
@@ -74,7 +74,7 @@ def build(months, series):
         s = series[code]
         minimum = int(round(sum(s[-STOCK_MONTHS:]) / STOCK_MONTHS))
         name, category = GROUPS[code]
-        medicines.append((mid, name, category, UNIT, minimum, minimum * STOCK_COVER, months[-1]))
+        medicines.append((mid, name, category, UNIT, minimum, int(round(minimum * STOCK_COVER)), months[-1]))
         for d, q in zip(months, s):
             history.append((hid, mid, d, q, q))
             hid += 1
