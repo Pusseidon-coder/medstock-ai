@@ -105,11 +105,11 @@
     </section>
     <section>
       <h2>Conclusions</h2>
-      <p>On six years of real pharmacy sales, all three deep models beat XGBoost; CNN cut the monthly error from 19.91% to 17.67%. On the small demo data XGBoost won, so the site retrains all models and keeps the most accurate.</p>
+      <p>On nearly six years of real pharmacy sales, all three deep models beat XGBoost; CNN cut the monthly error from 19.91% to 17.67%. On the small demo data XGBoost won, so the site retrains all models and keeps the most accurate.</p>
     </section>
     <section>
       <h3>Future work</h3>
-      <p style="margin-top:2mm">Test on hospital data per medicine and add a safety margin, since deep models forecast slightly low.</p>
+      <p style="margin-top:2mm">Test on hospital data per medicine and add a safety margin, since about half of the forecasts fall below real demand.</p>
     </section>
   </div>
 
@@ -164,7 +164,7 @@
         <div class="sub">WAPE · 13 folds · Lower is better</div>
         <div class="bar best"><span class="lab">CNN</span><span class="track"><span class="fill" style="width:calc(22.69 / 28.06 * 80%)"></span><span class="val">22.69%</span></span></div>
         <div class="bar"><span class="lab">XGBoost</span><span class="track"><span class="fill" style="width:calc(24.61 / 28.06 * 80%)"></span><span class="val">24.61%</span></span></div>
-        <div class="bar"><span class="lab">Naive</span><span class="track"><span class="fill" style="width:calc(28.06 / 28.06 * 80%)"></span><span class="val">28.06%</span></span></div>
+        <div class="bar"><span class="lab">Moving Avg.</span><span class="track"><span class="fill" style="width:calc(25.42 / 28.06 * 80%)"></span><span class="val">25.42%</span></span></div>
       </div>
 
       <div class="block">
@@ -172,10 +172,10 @@
         <div class="sub">Forecasts below real demand · Monthly · Lower is safer</div>
         <div class="bar"><span class="lab">CNN</span><span class="track"><span class="fill" style="width:calc(50.7 / 60 * 80%)"></span><span class="val">50.7%</span></span></div>
         <div class="bar best"><span class="lab">XGBoost</span><span class="track"><span class="fill" style="width:calc(49.0 / 60 * 80%)"></span><span class="val">49.0%</span></span></div>
-        <p class="small" style="margin-top:2mm">Deep models are more accurate but lean slightly low, which risks stock-outs.</p>
+        <p class="small" style="margin-top:2mm">Every learned model falls below real demand about half the time, so a safety margin is still needed.</p>
       </div>
 
-      <div class="banner">26 / 26 system tests passed: functional, security, AI and performance.</div>
+      <div class="banner">26 / 26 system tests passed: functional, security, AI, reliability and performance.</div>
     </section>
   </div>
 </main>
