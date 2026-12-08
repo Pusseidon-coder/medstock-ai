@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MedStock AI Poster</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+  @page { size: 594mm 420mm; margin: 0; }
+  :root {
+    --primary: #4A6A7E; --dark: #2E4756; --accent: #7FA6BB; --sage: #AFB7B1;
+    --line: #C6CAC6; --bg: #D6D6D6; --tint: #E7EEF2; --tint2: #F1F5F7; --ink: #1F2D36; --muted: #5E6B73;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 594mm; height: 420mm; }
+  body { font-family: "DM Sans", Arial, sans-serif; color: var(--ink); background: #fff; display: flex; flex-direction: column; }
+
+  .topbar { height: 4mm; background: var(--dark); }
+  header { background: var(--tint); padding: 7mm 16mm 0; display: flex; align-items: flex-start; gap: 11mm; height: 56mm; }
+  .logo { width: 38mm; height: 38mm; background: #fff; border-radius: 4mm; display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 0.3mm 1mm rgba(0,0,0,.06); }
+  .logo img { width: 31mm; }
+  .head-text { flex: 1; border-bottom: 0.4mm solid var(--line); padding-bottom: 5mm; }
+  .uni { font-size: 8.4mm; font-weight: 700; color: var(--dark); }
+  .dept { font-size: 6mm; color: var(--muted); margin-top: 1.5mm; }
+  h1 { font-size: 15.5mm; font-weight: 800; color: var(--dark); margin-top: 5mm; letter-spacing: -0.2mm; line-height: 1.05; }
+  .mark { width: 34mm; flex: none; margin-top: 2mm; }
+
+  main { flex: 1; overflow: hidden; display: grid; grid-template-columns: 27fr 34fr 39fr; gap: 12mm; padding: 8mm 16mm 5mm; min-height: 0; }
+  h2 { font-size: 10.6mm; font-weight: 700; color: var(--dark); padding-bottom: 2.4mm; border-bottom: 0.4mm solid var(--line); margin-bottom: 4mm; }
+  h3 { font-size: 7.2mm; font-weight: 700; color: var(--primary); }
+  section + section { margin-top: 8.5mm; }
+  p, li { font-size: 6.8mm; line-height: 1.36; }
+  ul { list-style: none; }
+  li { padding-left: 6.5mm; position: relative; margin-bottom: 3.4mm; }
+  li::before { content: ""; position: absolute; left: 0; top: 3.2mm; width: 2mm; height: 2mm; border-radius: 50%; background: var(--primary); }
+  .small { font-size: 5.6mm; color: var(--muted); line-height: 1.35; }
+  b, strong { font-weight: 700; }
+
+  .flow { background: var(--tint2); border: 0.35mm solid var(--line); border-left: 1.6mm solid var(--primary); border-radius: 3mm; padding: 3.6mm 5.5mm; margin-bottom: 4mm; }
+  .flow p { font-size: 6.2mm; line-height: 1.4; }
+  .flow h3 { margin-bottom: 1mm; }
+  .stack { font-size: 6.1mm; color: var(--muted); margin-top: 1mm; }
+  .stack + .stack { font-size: 5.3mm; margin-top: 1mm; }
+
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 4mm; }
+  .shot { margin: 0; }
+  .shot.wide { grid-column: 1 / -1; }
+  .shot img { width: 100%; display: block; border: 0.35mm solid var(--line); border-radius: 2mm; }
+  .shot figcaption { font-size: 5.8mm; font-weight: 700; text-align: center; margin-top: 1.6mm; color: var(--ink); }
+  .note { font-size: 5.5mm; color: var(--muted); margin-top: 2mm; }
+
+  .lead { font-size: 6.4mm; color: var(--muted); margin-bottom: 3mm; }
+  .stat { display: flex; align-items: center; gap: 7mm; border: 0.35mm solid var(--line); background: var(--tint2); border-radius: 3mm; padding: 3.5mm 6mm; }
+  .stat .num { font-size: 16mm; font-weight: 800; color: var(--primary); white-space: nowrap; padding-right: 7mm; border-right: 0.35mm solid var(--line); }
+  .stat p { font-size: 6.1mm; }
+  .block { padding: 4.8mm 0 4mm; border-bottom: 0.35mm solid var(--line); }
+  .block:last-of-type { border-bottom: none; }
+  .block .sub { font-size: 5.7mm; color: var(--muted); margin: 0.6mm 0 2.2mm; }
+  .bar { display: grid; grid-template-columns: 36mm 1fr; align-items: center; gap: 4mm; margin: 1.7mm 0; }
+  .bar .lab { font-size: 6.1mm; font-weight: 700; }
+  .bar .track { display: flex; align-items: center; gap: 2.5mm; }
+  .bar .fill { height: 3.8mm; border-radius: 1.9mm; background: #8E9A9F; }
+  .bar.best .fill { background: var(--primary); }
+  .bar .val { font-size: 6.1mm; font-weight: 700; }
+  .bar.best .val { color: var(--primary); }
+  .banner { background: var(--tint); border-radius: 3mm; padding: 4mm 6mm; font-size: 6.5mm; font-weight: 700; color: var(--dark); margin-top: 4mm; }
+
+  .refs { background: var(--tint2); padding: 3.5mm 16mm; display: grid; grid-template-columns: 34mm repeat(4, 1fr); gap: 8mm; align-items: start; }
+  .refs .t { font-size: 7.2mm; font-weight: 700; color: var(--primary); }
+  .refs div { font-size: 5.2mm; line-height: 1.4; color: var(--muted); }
+  .refs div b { color: var(--ink); font-size: 5.6mm; }
+  footer { background: var(--dark); color: #fff; padding: 5mm 16mm; display: flex; justify-content: space-between; font-size: 7mm; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<header>
+  <div class="logo"><img src="kku_logo.png" alt="College of Computer Science logo"></div>
+  <div class="head-text">
+    <div class="uni">King Khalid University / College of Computer Science</div>
+    <div class="dept">Department of Informatics and Computer Systems / Project 2</div>
+    <h1>MedStock AI: AI-Powered Medical Supply Monitoring</h1>
+  </div>
+  <svg class="mark" viewBox="0 0 100 100" aria-label="MedStock AI mark">
+    <rect x="8" y="8" width="84" height="84" rx="20" fill="#4A6A7E"/>
+    <rect x="40" y="22" width="20" height="56" rx="4" fill="#fff"/>
+    <rect x="22" y="40" width="56" height="20" rx="4" fill="#fff"/>
+    <polyline points="16,72 34,72 42,62 52,80 60,66 84,66" fill="none" stroke="#7FA6BB" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</header>
+
+<main>
+  <!-- Left column -->
+  <div>
+    <section>
+      <h2>Abstract</h2>
+      <p>Hospital stores often find a shortage only when a medicine runs out. MedStock AI joins stock, dispensing and restock approval in one web system and forecasts demand 3 months ahead, so the warehouse is warned early.</p>
+    </section>
+    <section>
+      <h2>Objectives</h2>
+      <ul>
+        <li>Track stock, dispensing and restock requests for three user roles.</li>
+        <li>Forecast monthly demand and raise alerts with a suggested order.</li>
+        <li>Compare deep models with XGBoost and simple baselines on unseen data.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Conclusions</h2>
+      <p>On six years of real pharmacy sales, all three deep models beat XGBoost; CNN cut the monthly error from 19.91% to 17.67%. On the small demo data XGBoost won, so the site retrains all models and keeps the most accurate.</p>
+    </section>
+    <section>
+      <h3>Future work</h3>
+      <p style="margin-top:2mm">Test on hospital data per medicine and add a safety margin, since deep models forecast slightly low.</p>
+    </section>
+  </div>
+
+  <!-- Middle column -->
+  <div>
+    <section>
+      <h2>System architecture</h2>
+      <div class="flow">
+        <h3>Forecast and alerts</h3>
+        <p>Demand history (MySQL) → six models trained → most accurate model → 3-month forecast → alerts and suggested order</p>
+      </div>
+      <div class="flow">
+        <h3>Restock workflow</h3>
+        <p>Warehouse request → manager approval → supplier API (simulated) → stock updated</p>
+      </div>
+      <p class="stack">Python · Flask · MySQL 8 · HTML/CSS · Chart.js</p>
+      <p class="stack">Models: PyTorch on CPU [4] · XGBoost [2] · scikit-learn</p>
+    </section>
+    <section>
+      <h2>Inside the system</h2>
+      <div class="shots">
+        <figure class="shot wide"><img src="dash.jpg" alt="Inventory dashboard"><figcaption>Inventory dashboard</figcaption></figure>
+        <figure class="shot"><img src="alerts.jpg" alt="Alerts page"><figcaption>Alerts</figcaption></figure>
+        <figure class="shot"><img src="chart.jpg" alt="Demand history and AI forecast chart"><figcaption>Demand and AI forecast</figcaption></figure>
+      </div>
+      <p class="note">Screenshots from a local demo run on the Kaggle data [1].</p>
+    </section>
+  </div>
+
+  <!-- Right column -->
+  <div>
+    <section>
+      <h2>Test &amp; evaluation</h2>
+      <p class="lead">Rolling-origin validation on pharmacy sales, Jan 2014 – Oct 2019, 8 drug groups [1]</p>
+      <div class="stat">
+        <div class="num">6 / 8</div>
+        <div><h3>Monthly folds won by CNN</h3><p>CNN had lower error than XGBoost in 6 of 8 test periods it had never seen.</p></div>
+      </div>
+
+      <div class="block">
+        <h3>Monthly demand / 3 months ahead</h3>
+        <div class="sub">WAPE · 8 folds · Lower is better</div>
+        <div class="bar best"><span class="lab">CNN</span><span class="track"><span class="fill" style="width:calc(17.67 / 28.06 * 80%)"></span><span class="val">17.67%</span></span></div>
+        <div class="bar"><span class="lab">LSTM [3]</span><span class="track"><span class="fill" style="width:calc(17.90 / 28.06 * 80%)"></span><span class="val">17.90%</span></span></div>
+        <div class="bar"><span class="lab">CNN-LSTM</span><span class="track"><span class="fill" style="width:calc(18.79 / 28.06 * 80%)"></span><span class="val">18.79%</span></span></div>
+        <div class="bar"><span class="lab">XGBoost</span><span class="track"><span class="fill" style="width:calc(19.91 / 28.06 * 80%)"></span><span class="val">19.91%</span></span></div>
+        <div class="bar"><span class="lab">Naive</span><span class="track"><span class="fill" style="width:calc(22.23 / 28.06 * 80%)"></span><span class="val">22.23%</span></span></div>
+      </div>
+
+      <div class="block">
+        <h3>Weekly demand / 4 weeks ahead</h3>
+        <div class="sub">WAPE · 13 folds · Lower is better</div>
+        <div class="bar best"><span class="lab">CNN</span><span class="track"><span class="fill" style="width:calc(22.69 / 28.06 * 80%)"></span><span class="val">22.69%</span></span></div>
+        <div class="bar"><span class="lab">XGBoost</span><span class="track"><span class="fill" style="width:calc(24.61 / 28.06 * 80%)"></span><span class="val">24.61%</span></span></div>
+        <div class="bar"><span class="lab">Naive</span><span class="track"><span class="fill" style="width:calc(28.06 / 28.06 * 80%)"></span><span class="val">28.06%</span></span></div>
+      </div>
+
+      <div class="block">
+        <h3>Under-forecast share</h3>
+        <div class="sub">Forecasts below real demand · Monthly · Lower is safer</div>
+        <div class="bar"><span class="lab">CNN</span><span class="track"><span class="fill" style="width:calc(50.7 / 60 * 80%)"></span><span class="val">50.7%</span></span></div>
+        <div class="bar best"><span class="lab">XGBoost</span><span class="track"><span class="fill" style="width:calc(49.0 / 60 * 80%)"></span><span class="val">49.0%</span></span></div>
+        <p class="small" style="margin-top:2mm">Deep models are more accurate but lean slightly low, which risks stock-outs.</p>
+      </div>
+
+      <div class="banner">26 / 26 system tests passed: functional, security, AI and performance.</div>
+    </section>
+  </div>
+</main>
+
+<div class="refs">
+  <div class="t">References</div>
+  <div><b>[1] Pharma sales data</b><br>M. Zdravković, Kaggle, CC BY-NC 4.0</div>
+  <div><b>[2] XGBoost</b><br>10.1145/2939672.2939785</div>
+  <div><b>[3] LSTM</b><br>10.1162/neco.1997.9.8.1735</div>
+  <div><b>[4] PyTorch</b><br>arXiv:1912.01703</div>
+</div>
+<footer>
+  <span>Submitted by Bassam Salem Mohammed • Basem Masad Albakri • Muath Yahya Almoraya • Ali Faya Ali Abbas</span>
+  <span>Supervisor Dr. Hamed Saleh Alqahtani</span>
+</footer>
+</body>
+</html>
