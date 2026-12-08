@@ -1,7 +1,7 @@
 # MedStock AI — project context for Claude
 
 BSc capstone (King Khalid University, Information Systems). AI-powered medical supply monitoring system.
-Team: Bassam Salem Mohammed, Basem Masad Albakri, Muath Yahya Almoraya, Ali Faya Ali Abbas. Supervisor: Dr. Hamid Alqahtani.
+Team: Bassam Salem Mohammed, Basem Masad Albakri, Muath Yahya Almoraya, Ali Faya Ali Abbas. Supervisor: Dr. Hamed Saleh Alqahtani.
 Plan tracked in Asana project "MedStock AI Project 2" (11 weeks, ends early Dec 2026).
 
 ## Stack
