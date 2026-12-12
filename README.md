@@ -47,3 +47,4 @@ MySQL 8 · Python / Flask · mysql-connector-python · XGBoost · Chart.js · HT
 - `4_AI_Model/benchmark_deep.py`: compares all models on a larger real dataset (`data/pharma_sales/`) with rolling-origin validation. Run it with `python 4_AI_Model/benchmark_deep.py` (about 10 minutes).
 - Results and how to read them: `docs/DEEP_MODELS_RESULTS.md`.
 - `run.bat` installs PyTorch on the first start after this update (a large download, it can take several minutes).
+  
